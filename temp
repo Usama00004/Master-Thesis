@@ -1,0 +1,120 @@
+from pyspark.sql import functions as F
+from pyspark.sql.types import (
+    NumericType,
+    StringType,
+    DateType,
+    TimestampType
+)
+
+
+def aggregate_materials(df):
+
+    print("Starting Plant-Material aggregation...")
+
+    # Grouping columns
+    group_columns = ["Plant", "Material"]
+
+    aggregation_expressions = []
+
+    # Automatically detect column types
+    for field in df.schema.fields:
+
+        column_name = field.name
+        data_type = field.dataType
+
+        # Skip grouping columns
+        if column_name in group_columns:
+            continue
+
+        # ------------------------------------------------
+        # 1. SUM all numeric columns
+        # Includes DoubleType and DecimalType
+        # ------------------------------------------------
+
+        if isinstance(data_type, NumericType):
+
+            aggregation_expressions.append(
+                F.sum(F.col(column_name)).alias(column_name)
+            )
+
+        # ------------------------------------------------
+        # 2. CONCATENATE string columns
+        # Preserve duplicates and NULL as blank
+        # ------------------------------------------------
+
+        elif isinstance(data_type, StringType):
+
+            aggregation_expressions.append(
+                F.concat_ws(
+                    ", ",
+                    F.collect_list(
+                        F.coalesce(
+                            F.col(column_name),
+                            F.lit("")
+                        )
+                    )
+                ).alias(column_name)
+            )
+
+        # ------------------------------------------------
+        # 3. CONCATENATE date and timestamp columns
+        # Preserve duplicates and NULL as blank
+        # ------------------------------------------------
+
+        elif isinstance(
+            data_type,
+            (DateType, TimestampType)
+        ):
+
+            aggregation_expressions.append(
+                F.concat_ws(
+                    ", ",
+                    F.collect_list(
+                        F.coalesce(
+                            F.col(column_name).cast("string"),
+                            F.lit("")
+                        )
+                    )
+                ).alias(column_name)
+            )
+
+        # ------------------------------------------------
+        # 4. Handle any other unsupported data types
+        # Keep the first value, including NULL
+        # ------------------------------------------------
+
+        else:
+
+            aggregation_expressions.append(
+                F.first(
+                    F.col(column_name),
+                    ignorenulls=False
+                ).alias(column_name)
+            )
+
+    # ----------------------------------------------------
+    # GROUP BY Plant and Material
+    # ----------------------------------------------------
+
+    result_df = (
+        df
+        .groupBy(*group_columns)
+        .agg(*aggregation_expressions)
+    )
+
+    print("Aggregation completed successfully.")
+
+    print("Original rows:", df.count())
+    print("Aggregated rows:", result_df.count())
+
+    print("Original columns:", len(df.columns))
+    print("Final columns:", len(result_df.columns))
+
+    return result_df
+
+
+# Execute aggregation
+final_df = aggregate_materials(df)
+
+# Display result
+display(final_df)
