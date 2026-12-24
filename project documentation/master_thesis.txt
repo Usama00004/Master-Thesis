@@ -37,6 +37,8 @@
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usetikzlibrary{positioning, arrows.meta, calc}
 \definecolor{timelinegreen}{HTML}{7BB65A}
 % ---------------------------------------------------------
@@ -184,6 +186,7 @@ other examination.
 \textbf{Date:} \today
 
 \vspace{0.5cm}
+
 
 \noindent
 \textbf{Signature:} 
@@ -767,36 +770,29 @@ It is a binary classification variable, where 0 represents
 non-default and 1 represents default. This variable is used as
 the prediction target in the machine learning experiments.
 
-Table~\ref{tab:credit_card_dataset} summarises the main
-characteristics of the dataset.
-
 \begin{table}[H]
 \centering
 \caption{Characteristics of the Default of Credit Card Clients Dataset}
 \label{tab:credit_card_dataset}
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.3}
 \begin{tabularx}{0.9\textwidth}{
-    >{\bfseries}p{4cm}
+    p{4.5cm}
+    @{\hspace{1.5cm}}
     X
 }
 \toprule
 Characteristic & Description \\
 \midrule
-Observations & 30,000 clients \\
-Number of Variables & 25 \\
-Identifier & Client ID \\
-Domain & Credit card default prediction \\
-Geographical Context & Taiwan \\
+Number of Observations & 30,000 \\
+Number of Attributes & 25 \\
+Research Domain & Credit card default prediction \\
+Geographic Coverage & Taiwan \\
 Observation Period & April 2005 -- September 2005 \\
-Data Type & Structured tabular data \\
-Demographic Attributes & Gender, education, marital status, and age \\
-Financial Attributes & Credit limit, bill statements, and previous payments \\
-Payment History & Six monthly repayment status variables \\
-Target Variable & \texttt{default.payment.next.month} \\
-Target Classes & 0 (No Default), 1 (Default) \\
+Target Variable & default.payment.next.month \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
 
 
 
@@ -804,50 +800,41 @@ Target Classes & 0 (No Default), 1 (Default) \\
 
 The second dataset is the \textit{Lending Club 2007--2020Q3}
 dataset, obtained from Kaggle. It contains historical loan
-information from Lending Club, a peer-to-peer lending platform.
-The dataset includes information about borrowers, loan
-characteristics, financial attributes, credit scores, and loan
-repayment outcomes.
+records issued through Lending Club, an American peer-to-peer
+lending platform. The original dataset consists of
+2,925,493 loan observations and 141 attributes, covering
+loans issued between 2007 and the third quarter of 2020.
 
-The dataset provides information about loan amounts, annual
-income, interest rates, debt-to-income ratios, employment details,
-and credit history. These attributes provide a basis for analysing
-borrower characteristics and predicting loan repayment outcomes.
+The dataset provides comprehensive information about borrowers,
+loan characteristics, financial circumstances, credit histories,
+and repayment activities. Its attributes include loan amounts,
+interest rates, loan terms, annual income, employment details,
+debt-to-income ratios, FICO credit score ranges, revolving credit
+utilisation, previous credit delinquencies, and loan repayment
+information. These characteristics provide a foundation for
+analysing borrower creditworthiness and predicting loan default
+risk.
 
-The target variable is \texttt{loan\_status}, which indicates the
-final repayment outcome of a loan. For the classification task,
-only two categories are considered: \textit{Fully Paid} and
-\textit{Default}. Loans with other statuses are excluded from
-the analysis. The target variable is transformed into a binary
-format, where 0 represents \textit{Fully Paid} and 1 represents
-\textit{Default}.
 
-\section{Data Characteristics}
-
-Both datasets consist of structured tabular data containing
-numerical and categorical variables. However, they represent
-different financial prediction tasks. The first dataset focuses
-on credit card default prediction, whereas the second dataset
-focuses on loan repayment outcomes.
-
-Table~\ref{tab:dataset} summarises the main characteristics
-of both datasets.
 
 \begin{table}[H]
 \centering
-\caption{Characteristics of the datasets}
-\label{tab:dataset}
-\begin{tabular}{lll}
+\caption{Characteristics of the  Lending Club Dataset}
+\label{tab:lending_club_characteristics}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{5cm}p{7cm}}
 \toprule
-\textbf{Characteristic} & \textbf{Credit Card Dataset} & \textbf{Lending Club Dataset} \\
+\textbf{Characteristic} & \textbf{Description} \\
 \midrule
-Observations & 30,000 clients & Historical loan records \\
-Domain & Credit card default prediction & Loan default prediction \\
-Data type & Structured/tabular & Structured/tabular \\
-Target & Default next month & Loan repayment status \\
-Target variable & \texttt{default.payment.next.month} & \texttt{loan\_status} \\
-Target classes & 0 (No), 1 (Yes) & 0 (Fully Paid), 1 (Default) \\
-Variables & Demographic, financial, payment history & Borrower, financial, loan, credit history \\
+
+Number of Observations & 2,925,493 \\
+Number of Attributes & 141 \\
+Research Domain & Lending and credit risk prediction \\
+Geographic Coverage & United States \\
+Observation Period & January 2007 -- September 2020 \\
+Data Structure & Structured tabular data \\
+Target Variable & loan\_status \\
+
 \bottomrule
 \end{tabular}
 \end{table}
@@ -855,43 +842,485 @@ Variables & Demographic, financial, payment history & Borrower, financial, loan,
 
 
 
-%   \chapter{Dataset and Data Preparation}
 
-% \section{Dataset Description}
-% The primary dataset is the \textit{Default of Credit Card Clients} dataset
+The original dataset contains multiple loan status categories, including Fully Paid, Charged Off, Default, Current, and different late payment statuses. These categories describe the repayment outcomes and current states of loans issued through the LendingClub platform. They distinguish between loans that have been successfully repaid, loans that have been charged off or defaulted, and loans that are still undergoing repayment or have overdue payments. Each category represents a specific stage or outcome in the loan lifecycle. The distribution of the different loan status categories in the original dataset is presented in Table~\ref{tab:lc_status}.
 
-% It contains information about 30,000 credit card clients in Taiwan, including
-% demographic attributes, historical payment records, bill statements, and
-% previous payment amounts. The target variable indicates whether a client
-% defaulted on a credit card payment in the following month.
+\begin{table}[H]
+\centering
+\caption{Distribution of loan statuses in the original
+Lending Club dataset}
+\label{tab:lc_status}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lr}
+\toprule
+\textbf{Loan Status} & \textbf{Number of Observations} \\
+\midrule
+Fully Paid & 1,497,783 \\
+Charged Off & 362,548 \\
+Default & 433 \\
+Current & 1,031,016 \\
+In Grace Period & 10,028 \\
+Late (16--30 days) & 2,719 \\
+Late (31--120 days) & 16,154 \\
+Issued & 2,062 \\
+Does not meet the credit policy: Fully Paid & 1,988 \\
+Does not meet the credit policy: Charged Off & 761 \\
 
-% \section{Data Characteristics}
-% The dataset contains numerical and categorical variables representing different
-% aspects of customer demographics, credit limits, bill amounts, payment amounts,
-% and repayment history.
+\bottomrule
+\end{tabular}
+\end{table}
 
-% \begin{table}[H]
-% \centering
-% \caption{Example dataset characteristics}
-% \label{tab:dataset}
-% \begin{tabular}{ll}
-% \toprule
-% \textbf{Characteristic} & \textbf{Description} \\
-% \midrule
-% Observations & 30,000 clients \\
-% Domain & Credit card default prediction \\
-% Data type & Structured/tabular \\
-% Target & Default in the following month \\
-% Variables & Demographic, financial, payment-history attributes \\
-% \bottomrule
-% \end{tabular}
-% \end{table}
 
-\section{Data Preprocessing}
-The preprocessing pipeline includes data inspection, missing-value handling,
-categorical encoding where required, normalization or scaling where required
-by the selected model, and separation of training and test data.
 
+
+\subsection{German Credit Dataset}
+
+The third dataset used in this study is the \textit{German
+Credit Dataset}, obtained from Kaggle. It is based on the
+Statlog German Credit Data originally provided by
+Professor Hans Hofmann and made available through the UCI
+Machine Learning Repository.
+
+The dataset contains 1,000 observations, with each
+observation representing an individual credit applicant.
+It consists of 20 input attributes describing various
+aspects of the applicants' financial circumstances, credit
+history, employment, and personal characteristics. These
+attributes provide information about the applicants'
+financial background, existing credit obligations, and
+general economic situation.
+
+The dataset covers several aspects of an applicant's
+financial profile. These include checking account status,
+credit history, credit amount, loan duration, savings
+account status, employment duration, age, personal status,
+housing situation, and credit purpose. Additional
+attributes describe installment rates, existing credits,
+dependents, property ownership, employment category,
+telephone availability, and whether the applicant is
+classified as a foreign worker. Together, these attributes
+provide a detailed representation of the characteristics
+associated with each credit application.
+
+The 20 input attributes consist of seven numerical and
+thirteen categorical variables. Numerical attributes
+represent measurable quantities, including credit amount,
+loan duration, installment rate, age, duration of residence,
+number of existing credits, and number of dependents.
+Categorical attributes represent predefined groups or
+characteristics, such as checking account status, credit
+history, savings account status, employment duration,
+personal status, other debtors, property, housing, job
+category, telephone availability, and foreign worker
+status. Some categorical attributes contain multiple
+possible categories, while others are represented by
+binary values.
+
+The target variable is named \texttt{class} and contains
+two categories: \textit{Good} and \textit{Bad}. These
+categories represent the credit-risk classification
+assigned to each applicant. The Good category indicates
+a comparatively lower credit risk, whereas the Bad
+category indicates a comparatively higher credit risk.
+The dataset contains 700 observations belonging to the
+Good category and 300 observations belonging to the Bad
+category. Therefore, the class distribution corresponds
+to 70\% Good and 30\% Bad observations.
+
+For the classification experiments, the target variable
+is converted into a binary numerical representation.
+The value 0 is assigned to the Good category, while the
+value 1 represents the Bad category. Consequently, the
+target variable contains two numerical classes, allowing
+the original credit-risk labels to be represented in a
+format suitable for binary classification.
+
+The resulting dataset comprises 1,000 observations,
+20 input attributes, and one target variable. It contains
+both numerical and categorical information describing
+the individual credit applicants, together with their
+corresponding credit-risk classifications.
+
+
+\begin{table}[H]
+\centering
+\caption{Characteristics of the German Credit Dataset}
+\label{tab:german_credit_characteristics}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{5cm}p{7cm}}
+\toprule
+\textbf{Characteristic} & \textbf{Description} \\
+\midrule
+
+Number of Observations & 1,000 \\
+Number of Attributes & 20 \\
+Research Domain & Credit risk assessment \\
+Geographic Coverage & Germany \\
+Observation Period & Not specified \\
+Data Structure & Structured tabular data \\
+Target Variable & class\\
+
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+\section{Data Preprepration}
+
+The data preprocessing stage prepares the collected datasets for
+subsequent feature construction and machine learning experiments.
+The objective of this stage is to ensure that the data is
+consistent, structured, and suitable for analysis and model
+training. The preprocessing pipeline consists of several steps,
+including data inspection, data type verification, missing-value
+handling, duplicate removal, categorical variable encoding,
+feature scaling, and separation of training and test data.
+
+\paragraph{Data Inspection and Type Verification}
+Initially, the datasets are inspected to understand their
+structure, dimensions, and characteristics. This includes
+examining the number of observations and attributes, identifying
+the target variable, checking the data types of individual
+columns, and reviewing the distribution of feature values.
+Descriptive statistics are used to examine numerical attributes,
+including their minimum, maximum, mean, standard deviation, and
+quartiles. Categorical attributes are examined to identify their
+distinct values and frequency distributions. This initial
+inspection helps identify inconsistencies, invalid values,
+unexpected data types, and potential data quality issues that
+require further processing.
+
+\paragraph{Missing-Value Handling}
+
+Missing values are identified by examining the number and
+proportion of unavailable entries in each attribute. Their
+treatment depends on the nature of the variable and the extent
+of missing information. For numerical attributes, missing
+values can be replaced using statistical measures such as the
+mean or median. For categorical attributes, the most frequent
+category or a separate missing-value category can be used.
+Attributes containing excessive missing information may also
+be considered for removal if they do not provide sufficient
+useful information. The selected treatment is applied
+consistently to ensure that missing values do not interfere
+with subsequent feature construction and model training.
+
+\paragraph{Duplicate Removal and Data Consistency}
+
+Duplicate observations are identified and removed to prevent
+repeated records from unnecessarily influencing the analysis
+and model training. In addition, the data is checked for
+inconsistent representations, invalid entries, and formatting
+differences. This includes verifying categorical labels,
+correcting inconsistent data types, and ensuring that
+numerical attributes contain valid values. These operations
+help maintain the consistency and reliability of the data
+throughout the experimental workflow.
+
+\paragraph{Categorical Variable Encoding}
+
+Machine learning algorithms generally require numerical input
+representations. Therefore, categorical attributes are
+converted into numerical formats where necessary. Depending
+on the characteristics of the variables, different encoding
+techniques can be applied. Label encoding assigns a numerical
+identifier to each distinct category, whereas one-hot encoding
+creates separate binary columns representing individual
+categories. The encoding technique is selected according to
+the nature of the categorical variable and the requirements
+of the selected machine learning algorithm. The target
+variable is also represented numerically when required by
+the classification models.
+
+\paragraph{Feature Scaling and Normalization}
+
+Numerical features may contain values with considerably
+different ranges and magnitudes. Feature scaling is therefore
+applied where required by the selected machine learning
+algorithm. Standardization transforms numerical features to
+have a mean of zero and a standard deviation of one. Min-max
+normalization, on the other hand, transforms feature values
+into a predefined range, typically between zero and one.
+Scaling prevents attributes with larger numerical ranges
+from disproportionately influencing algorithms that are
+sensitive to feature magnitudes. However, scaling is not
+necessary for every machine learning algorithm. Consequently,
+this operation is applied according to the requirements of
+the respective model.
+
+\paragraph{Training and Test Data Separation}
+
+After the necessary preprocessing operations, the data is
+divided into training and test subsets. The training subset
+is used to develop the machine learning models, while the
+test subset is reserved for evaluating their predictive
+performance on previously unseen observations. A stratified
+splitting strategy can be used for classification tasks to
+preserve the relative distribution of target classes across
+both subsets. This is particularly relevant when the target
+classes are unevenly distributed.
+
+Furthermore, preprocessing transformations that require
+parameter estimation, such as imputation and scaling, are
+fitted using the training data only and subsequently applied
+to the test data. This prevents information from the test
+subset from influencing the training process and helps
+avoid data leakage.
+
+Overall, the preprocessing stage establishes a consistent
+and structured representation of the input data. The
+resulting datasets are then used in the subsequent feature
+construction and machine learning stages of the experimental
+workflow.
+
+
+\subsection{Dataset Preparation: Credit Card Default}
+
+The Default of Credit Card Clients Dataset contains 30,000
+observations and 25 columns, including an identification
+attribute, 23 input features, and one target variable.
+The target variable is
+\texttt{default.payment.next.month}, which indicates whether
+a client experienced a credit card payment default in the
+following month. A value of 1 represents default, whereas
+a value of 0 represents non-default.
+
+The initial preprocessing step involves inspecting the
+dataset structure, column names, data types, and statistical
+properties of the available attributes. The identification
+column (\texttt{ID}) is excluded from the input features
+because it serves only as a record identifier and does not
+represent a meaningful characteristic of the client.
+
+The remaining input attributes describe demographic
+information, credit limits, repayment status, bill amounts,
+and previous payment amounts. These variables are retained
+as input features for the subsequent feature construction
+and machine learning experiments.
+
+Particular attention is given to the repayment status
+attributes, namely \texttt{PAY\_0}, \texttt{PAY\_2},
+\texttt{PAY\_3}, \texttt{PAY\_4}, \texttt{PAY\_5}, and
+\texttt{PAY\_6}. These variables represent the historical
+repayment status of clients across different billing
+periods. Their values are maintained as numerical
+representations of repayment conditions.
+
+The target variable is separated from the input attributes
+to establish the classification objective. The resulting
+input feature matrix contains the client-related attributes,
+while the target vector represents the corresponding
+default status.
+
+Finally, the prepared data is used for the subsequent
+feature construction and machine learning stages. The same
+preprocessing procedure is maintained across the different
+feature construction approaches to ensure consistency
+during the experimental comparison.
+
+
+
+\subsection{Dataset Preparation: Lending Club}
+
+The Lending Club dataset undergoes several preprocessing
+operations before being used in the feature construction and
+machine learning experiments. The original dataset contains
+approximately 2.9 million loan records and 141 attributes.
+The preprocessing procedure focuses on selecting the relevant
+loan records, defining the classification target, removing
+unnecessary attributes, and preparing the data for model
+training and evaluation.
+
+\subsubsection{Loan Status Selection}
+
+The original dataset contains multiple loan status categories,
+including Fully Paid, Charged Off, Default, Current, In Grace
+Period, Late (16--30 days), Late (31--120 days), and Issued.
+For the binary classification experiments, only records
+belonging to the Fully Paid and Default categories are
+retained.
+
+Fully Paid represents loans for which the borrower has
+successfully repaid the outstanding loan amount. Default
+represents loans classified as being in default. The
+remaining loan status categories are excluded from the
+experimental dataset to establish a clearly defined
+binary classification problem.
+
+\subsubsection{Target Variable Transformation}
+
+After selecting the relevant loan records, the original
+\texttt{loan\_status} attribute is transformed into a
+numerical target variable named \texttt{Kreditstatus}.
+The transformation assigns a binary value to each
+observation, where Fully Paid is represented by 0 and
+Default is represented by 1.
+
+This transformation establishes the classification target
+required by the machine learning algorithms. The original
+\texttt{loan\_status} column is subsequently removed to
+avoid retaining duplicate representations of the target
+information.
+
+\subsubsection{Removal of Unnecessary Attributes}
+
+The dataset contains an additional column named
+\texttt{Unnamed: 0}, which represents an index generated
+during the original data export. Since this column does
+not contain meaningful information about the loan
+characteristics or borrower, it is removed during
+preprocessing.
+
+The resulting dataset retains the relevant loan-related
+attributes and the newly created target variable
+\texttt{Kreditstatus}.
+
+\subsubsection{Data Sampling}
+
+To reduce the size of the dataset while retaining all
+available default observations, the first 150,000
+non-default observations are removed during the sampling
+process. All observations belonging to the Default
+category are retained.
+
+This operation reduces the number of non-default
+observations while preserving the available default
+records for the subsequent classification experiments.
+
+\subsubsection{Training and Test Data Separation}
+
+Following the selection and preparation of the
+observations, the dataset is divided into training and
+test subsets using an 80:20 ratio. Stratified sampling
+is applied during the split to maintain the relative
+distribution of the target classes in both subsets.
+
+The training subset is used for model development,
+whereas the test subset is reserved for evaluating
+the predictive performance of the trained models.
+
+\subsubsection{Class Balancing}
+
+The training data contains an unequal distribution
+of the two target classes. To address this imbalance,
+the Random Over-Sampling technique is applied to the
+training subset.
+
+Random Over-Sampling increases the representation of
+the minority class by randomly selecting existing
+minority-class observations with replacement until
+both classes have an equal number of observations.
+Consequently, the training data achieves a 1:1 class
+distribution.
+
+The test subset remains unchanged and retains its
+original class distribution. This ensures that model
+evaluation is performed on data that has not been
+artificially balanced.
+
+Following these preprocessing operations, the prepared
+training and test datasets are used in the subsequent
+feature construction, model training, and evaluation
+stages.
+
+
+
+
+
+
+\subsection{Dataset Preparation: German Credit}
+
+The German Credit Dataset contains 1,000 observations and
+20 attributes describing individuals applying for credit.
+The dataset includes demographic information, employment
+details, financial circumstances, credit history, and
+loan-related information. The target variable is
+\texttt{class}, which indicates the creditworthiness of
+an individual and distinguishes between good and bad
+credit risks.
+
+\subsubsection{Data Inspection and Type Verification}
+
+The initial preprocessing step involves inspecting the
+dataset structure, column names, data types, and statistical
+properties of the available attributes. The dataset is
+examined to identify numerical and categorical variables
+and to understand the distribution of their values.
+
+The inspection also includes verifying the target variable
+and checking the number of observations belonging to each
+target class. The dataset contains 700 observations
+classified as good credit risks and 300 observations
+classified as bad credit risks.
+
+\subsubsection{Target Variable Preparation}
+
+The target attribute \texttt{class} represents the credit
+risk category associated with each observation. It is
+used as the dependent variable for the binary
+classification experiments.
+
+The target variable distinguishes between two categories:
+good credit risk and bad credit risk. These categories
+are converted into numerical representations where
+required by the machine learning algorithms. This
+establishes a consistent binary classification target
+for model training and evaluation.
+
+\subsubsection{Categorical Variable Encoding}
+
+The dataset contains both numerical and categorical
+attributes. Since categorical variables cannot always
+be processed directly by machine learning algorithms,
+they are converted into numerical representations
+where required.
+
+Categorical encoding is performed using suitable
+encoding techniques, such as label encoding or
+one-hot encoding, depending on the characteristics
+of the individual attributes. Numerical attributes
+are retained in their numerical representation.
+
+This process ensures that the input features are
+represented in a format compatible with the selected
+machine learning algorithms.
+
+\subsubsection{Missing-Value and Data Consistency Checks}
+
+The dataset is examined for missing values, invalid
+entries, and inconsistencies in the available
+attributes. The completeness of individual columns
+is checked to determine whether additional missing-value
+treatment is necessary.
+
+Furthermore, categorical values and numerical
+representations are examined to ensure consistency
+throughout the dataset. These checks help maintain
+a reliable representation of the input features
+before the subsequent experimental stages.
+
+\subsubsection{Training and Test Data Separation}
+
+After the necessary preprocessing operations, the
+dataset is separated into training and test subsets.
+The training data is used for feature construction
+and machine learning model development, whereas
+the test data is reserved for evaluating model
+performance on previously unseen observations.
+
+Stratified sampling is used to maintain the relative
+distribution of good and bad credit risk observations
+across both subsets. This ensures that the class
+distribution remains representative during model
+training and evaluation.
+
+Finally, the prepared dataset is passed to the
+subsequent feature construction and machine learning
+stages. The same preprocessing procedure is maintained
+across the different feature construction approaches
+to ensure consistency in the experimental comparison.
 
 
 % =========================================================
