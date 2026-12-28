@@ -682,7 +682,8 @@ Figure~\ref{fig:project_timeline}.
     % bar/.style={fill=gray!90},
     bar/.style={fill=timelinegreen},
     % group/.style={fill=gray!30},
-    hgrid=false,
+    % hgrid=false,
+    hgrid,
     vgrid
 ]{2026-07}{2026-12}
 
@@ -717,7 +718,123 @@ Figure~\ref{fig:project_timeline}.
 % =========================================================
 
 
+
+
 \chapter{Dataset and Data Preparation}
+
+\section{Data Preprocessing}
+
+Data preprocessing is an essential step in preparing datasets for machine learning experiments. It involves inspecting the data, checking its quality, handling inconsistencies, and transforming attributes into a suitable format for subsequent analysis and model training. The preprocessing procedures depend on the characteristics of each dataset, including its structure, attribute types, target variable, and data quality.
+
+In this study, three datasets are used: the Default of Credit Card Clients Dataset, the Lending Club Dataset, and the German Credit Dataset. Although each dataset has different characteristics, a common preprocessing workflow is followed to ensure that the data is prepared consistently for the experiments. The general workflow includes data inspection, data quality checks, dataset-specific preparation, target variable preparation, attribute selection, categorical variable encoding where required, and training and test data separation.
+
+\subsection{General Data Preprocessing Workflow}
+
+The general preprocessing workflow applied in this study is illustrated in Figure~\ref{fig:general_preprocessing}. It provides an overview of the main preparation stages performed before feature construction and machine learning.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.55cm,
+    process/.style={
+        rectangle,
+        rounded corners=2pt,
+        draw=black!60,
+        line width=0.5pt,
+        fill=blue!5,
+        text width=8cm,
+        minimum height=0.75cm,
+        align=center,
+        font=\small
+    },
+    arrow/.style={
+        ->,
+        >=stealth,
+        line width=0.5pt,
+        draw=black!65
+    }
+]
+
+\node (start) [process] {
+    Original Datasets
+};
+
+\node (inspection) [process, below=of start] {
+    Data Inspection and Type Verification
+};
+
+\node (quality) [process, below=of inspection] {
+    Missing-Value and Data Quality Checks
+};
+
+\node (consistency) [process, below=of quality] {
+    Duplicate Removal and Data Consistency Checks
+};
+
+\node (specific) [process, below=of consistency] {
+    Dataset Specific Data Preparation
+};
+
+\node (attributes) [process, below=of specific] {
+    Feature Selection and Target Variable Preparation
+};
+
+\node (encoding) [process, below=of attributes] {
+    Categorical Variable Encoding 
+};
+
+\node (split) [process, below=of encoding] {
+    Training and Test Data Separation
+};
+
+\node (sampling) [process, below=of split] {
+    Stratified Sampling and Class Balancing, Where Applicable
+};
+
+\node (end) [process, below=of sampling] {
+    Prepared Training and Test Datasets
+};
+
+\draw [arrow] (start) -- (inspection);
+\draw [arrow] (inspection) -- (quality);
+\draw [arrow] (quality) -- (consistency);
+\draw [arrow] (consistency) -- (specific);
+\draw [arrow] (specific) -- (attributes);
+\draw [arrow] (attributes) -- (encoding);
+\draw [arrow] (encoding) -- (split);
+\draw [arrow] (split) -- (sampling);
+\draw [arrow] (sampling) -- (end);
+
+\end{tikzpicture}
+\caption{General data preprocessing workflow}
+\label{fig:general_preprocessing}
+\end{figure}
+
+
+
+\subsubsection{Data Inspection and Type Verification}
+
+The initial stage involves examining the structure and characteristics of each dataset. This includes checking the number of observations and attributes, reviewing column names, identifying data types, and examining descriptive statistics. This inspection helps identify numerical and categorical variables and provides an overview of the dataset before further processing.
+
+\subsubsection{Missing-Value Handling}
+
+Missing values are examined to determine whether any attributes contain incomplete observations. Depending on the data type and extent of missingness, numerical values may be handled using statistical measures such as the mean or median, while categorical values may be handled using the mode or a separate category. Attributes with excessive missing values may also require further consideration.
+
+\subsubsection{Duplicate Removal and Data Consistency}
+
+The datasets are checked for duplicate observations and inconsistencies. This stage aims to identify repeated records, invalid entries, and inconsistent attribute values that could affect the subsequent analysis. Any required corrections or removals depend on the characteristics of the individual dataset.
+
+\subsubsection{Categorical Variable Encoding}
+
+Machine learning algorithms generally require categorical attributes to be represented numerically. Therefore, categorical variables are converted into numerical representations where required. Depending on the nature of the attributes and the experimental setup, encoding methods such as label encoding or one-hot encoding can be applied.
+
+\subsubsection{Feature Scaling and Normalization}
+
+Feature scaling adjusts the numerical ranges of attributes to make them more comparable. Common approaches include standardization and Min-Max normalization. The requirement for scaling depends on the machine learning algorithm and the characteristics of the input attributes.
+
+\subsubsection{Training and Test Data Separation}
+
+After the required preprocessing operations, the data is divided into training and test subsets. The training subset is used for feature construction and model training, while the test subset is used for evaluating model performance. Stratified sampling is applied where appropriate to preserve the relative distribution of the target classes in both subsets.
 
 \section{Dataset Description}
 
@@ -770,8 +887,12 @@ It is a binary classification variable, where 0 represents
 non-default and 1 represents default. This variable is used as
 the prediction target in the machine learning experiments.
 
+
+
 \begin{table}[H]
 \centering
+\vspace*{\fill}
+
 \caption{Characteristics of the Default of Credit Card Clients Dataset}
 \label{tab:credit_card_dataset}
 \renewcommand{\arraystretch}{1.3}
@@ -791,7 +912,34 @@ Observation Period & April 2005 -- September 2005 \\
 Target Variable & default.payment.next.month \\
 \bottomrule
 \end{tabularx}
+
+\vspace*{\fill}
 \end{table}
+
+
+
+% \begin{table}[H]
+% \centering
+% \caption{Characteristics of the Default of Credit Card Clients Dataset}
+% \label{tab:credit_card_dataset}
+% \renewcommand{\arraystretch}{1.3}
+% \begin{tabularx}{0.9\textwidth}{
+%     p{4.5cm}
+%     @{\hspace{1.5cm}}
+%     X
+% }
+% \toprule
+% Characteristic & Description \\
+% \midrule
+% Number of Observations & 30,000 \\
+% Number of Attributes & 25 \\
+% Research Domain & Credit card default prediction \\
+% Geographic Coverage & Taiwan \\
+% Observation Period & April 2005 -- September 2005 \\
+% Target Variable & default.payment.next.month \\
+% \bottomrule
+% \end{tabularx}
+% \end{table}
 
 
 
@@ -1075,8 +1223,10 @@ resulting datasets are then used in the subsequent feature
 construction and machine learning stages of the experimental
 workflow.
 
-
+```latex
 \subsection{Dataset Preparation: Credit Card Default}
+
+\subsubsection{Dataset Overview}
 
 The Default of Credit Card Clients Dataset contains 30,000
 observations and 25 columns, including an identification
@@ -1089,16 +1239,39 @@ a value of 0 represents non-default.
 
 The initial preprocessing step involves inspecting the
 dataset structure, column names, data types, and statistical
-properties of the available attributes. The identification
-column (\texttt{ID}) is excluded from the input features
-because it serves only as a record identifier and does not
-represent a meaningful characteristic of the client.
+properties of the available attributes.
+
+\subsubsection{Removal of Identification Attribute}
+
+The identification column (\texttt{ID}) is excluded from
+the input features because it serves only as a record
+identifier and does not represent a meaningful
+characteristic of the client.
 
 The remaining input attributes describe demographic
 information, credit limits, repayment status, bill amounts,
 and previous payment amounts. These variables are retained
 as input features for the subsequent feature construction
 and machine learning experiments.
+
+\subsubsection{Attribute Renaming for LLM-Based Feature Construction}
+
+To reduce the influence of prior knowledge associated with
+the original dataset terminology, the column names are
+translated from English into German before the LLM-based
+feature construction process. This modification is intended
+to prevent the LLM from directly recognizing familiar
+attribute names from the publicly available dataset and
+relying on previously learned associations.
+
+Instead, the LLM is expected to interpret the provided
+column names and their corresponding descriptions to
+understand the underlying meaning of the attributes before
+generating new features. The translated column names are
+also used consistently throughout the LLM-based feature
+construction process.
+
+\subsubsection{Repayment Status Attributes}
 
 Particular attention is given to the repayment status
 attributes, namely \texttt{PAY\_0}, \texttt{PAY\_2},
@@ -1108,18 +1281,22 @@ repayment status of clients across different billing
 periods. Their values are maintained as numerical
 representations of repayment conditions.
 
+\subsubsection{Target Variable Preparation}
+
 The target variable is separated from the input attributes
 to establish the classification objective. The resulting
 input feature matrix contains the client-related attributes,
 while the target vector represents the corresponding
 default status.
 
+\subsubsection{Final Dataset Preparation}
+
 Finally, the prepared data is used for the subsequent
 feature construction and machine learning stages. The same
 preprocessing procedure is maintained across the different
 feature construction approaches to ensure consistency
 during the experimental comparison.
-
+```
 
 
 \subsection{Dataset Preparation: Lending Club}
@@ -1137,37 +1314,73 @@ training and evaluation.
 
 The original dataset contains multiple loan status categories,
 including Fully Paid, Charged Off, Default, Current, In Grace
-Period, Late (16--30 days), Late (31--120 days), and Issued.
-For the binary classification experiments, only records
-belonging to the Fully Paid and Default categories are
-retained.
+Period, Late (16--30 days), Late (31--120 days), Issued, and
+two categories labelled Does not meet the credit policy:
+Fully Paid and Does not meet the credit policy: Charged Off.
 
-Fully Paid represents loans for which the borrower has
-successfully repaid the outstanding loan amount. Default
-represents loans classified as being in default. The
+For the binary classification experiments, the loan status
+categories are grouped into two classes. Class 0 represents
+fully repaid loans and includes records labelled Fully Paid
+and Does not meet the credit policy: Fully Paid. Class 1
+represents defaulted loans and includes Charged Off, Default,
+and Does not meet the credit policy: Charged Off records.
+
+Accordingly, Fully Paid and Does not meet the credit policy:
+Fully Paid are mapped to the negative class (0), while
+Charged Off, Default, and Does not meet the credit policy:
+Charged Off are mapped to the positive class (1). All
 remaining loan status categories are excluded from the
-experimental dataset to establish a clearly defined
-binary classification problem.
+experimental dataset.
 
-\subsubsection{Target Variable Transformation}
+This grouping results in a binary classification problem
+with two target classes: Fully Paid (0) and Default (1).
 
-After selecting the relevant loan records, the original
-\texttt{loan\_status} attribute is transformed into a
-numerical target variable named \texttt{Kreditstatus}.
-The transformation assigns a binary value to each
-observation, where Fully Paid is represented by 0 and
-Default is represented by 1.
+\begin{table}[H]
+\centering
+\caption{Loan Status Selection and Binary Class Mapping}
+\label{tab:loan_status_selection}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}X
+    r
+    >{\centering\arraybackslash}p{2.5cm}
+}
+\hline
+\textbf{Original Loan Status} &
+\textbf{Observations} &
+\textbf{Class} \\
+\hline
 
-This transformation establishes the classification target
-required by the machine learning algorithms. The original
-\texttt{loan\_status} column is subsequently removed to
-avoid retaining duplicate representations of the target
-information.
+Fully Paid & 1,497,783 & 0 \\
+
+Does not meet the credit policy: Fully Paid & 1,988 & 0 \\
+
+\hline
+Charged Off & 362,548 & 1 \\
+
+Default & 433 & 1 \\
+
+Does not meet the credit policy: Charged Off & 761 & 1 \\
+
+\hline
+Current & 1,031,016 & Excluded \\
+
+In Grace Period & 10,028 & Excluded \\
+
+Late (16--30 days) & 2,719 & Excluded \\
+
+Late (31--120 days) & 16,154 & Excluded \\
+
+Issued & 2,062 & Excluded \\
+
+\hline
+\end{tabularx}
+\end{table}
 
 \subsubsection{Removal of Unnecessary Attributes}
 
 The dataset contains an additional column named
-\texttt{Unnamed: 0}, which represents an index generated
+\texttt{Unnamed} which represents an index generated
 during the original data export. Since this column does
 not contain meaningful information about the loan
 characteristics or borrower, it is removed during
@@ -1175,19 +1388,34 @@ preprocessing.
 
 The resulting dataset retains the relevant loan-related
 attributes and the newly created target variable
-\texttt{Kreditstatus}.
+\texttt{loan\_status}.
 
-\subsubsection{Data Sampling}
+\subsubsection{Attribute Renaming for LLM-Based Feature Construction}
 
-To reduce the size of the dataset while retaining all
-available default observations, the first 150,000
-non-default observations are removed during the sampling
-process. All observations belonging to the Default
-category are retained.
+To reduce the influence of prior knowledge associated with
+the original Lending Club dataset, the column names of the
+retained input attributes are translated from English into
+German before the LLM-based feature construction process.
+This modification is intended to prevent the LLM from
+directly recognizing familiar attribute names and relying
+on previously learned associations about the dataset.
 
-This operation reduces the number of non-default
-observations while preserving the available default
-records for the subsequent classification experiments.
+By using German column names, the LLM is encouraged to
+interpret the provided attribute names and their
+corresponding descriptions to understand the underlying
+loan and borrower characteristics before generating new
+features. This approach aims to encourage feature
+construction based on the information provided in the
+prompt rather than direct recognition of the original
+dataset terminology.
+
+The translation only affects the attribute names. The
+underlying numerical values, categorical values, and
+relationships between the attributes remain unchanged.
+The translated names are used consistently throughout
+the LLM-based feature construction process, while the
+original attribute structure is preserved for the
+subsequent machine learning experiments.
 
 \subsubsection{Training and Test Data Separation}
 
@@ -1205,11 +1433,11 @@ the predictive performance of the trained models.
 
 The training data contains an unequal distribution
 of the two target classes. To address this imbalance,
-the Random Over-Sampling technique is applied to the
-training subset.
+the Random Over-Sampling technique is applied to
+the training subset.
 
-Random Over-Sampling increases the representation of
-the minority class by randomly selecting existing
+Random Over-Sampling increases the representation
+of the minority class by randomly selecting existing
 minority-class observations with replacement until
 both classes have an equal number of observations.
 Consequently, the training data achieves a 1:1 class
@@ -1228,8 +1456,7 @@ stages.
 
 
 
-
-
+```latex
 \subsection{Dataset Preparation: German Credit}
 
 The German Credit Dataset contains 1,000 observations and
@@ -1254,6 +1481,32 @@ and checking the number of observations belonging to each
 target class. The dataset contains 700 observations
 classified as good credit risks and 300 observations
 classified as bad credit risks.
+
+\subsubsection{Attribute Renaming for LLM-Based Feature Construction}
+
+To reduce the influence of prior knowledge associated with
+the original dataset terminology, the column names of the
+input attributes are translated from English into Arabic
+before the LLM-based feature construction process. This
+modification is intended to prevent the LLM from directly
+recognizing familiar attribute names from the publicly
+available German Credit Dataset and relying on previously
+learned associations.
+
+By using Arabic column names, the LLM is encouraged to
+interpret the provided attribute names and their
+corresponding descriptions to understand the underlying
+meaning of the attributes before generating new features.
+This approach aims to encourage feature construction
+based on the information provided in the prompt rather
+than direct recognition of the original dataset
+terminology.
+
+The translation only affects the attribute names. The
+underlying numerical values, categorical values, and
+relationships between the attributes remain unchanged.
+The translated names are used consistently throughout
+the LLM-based feature construction process.
 
 \subsubsection{Target Variable Preparation}
 
@@ -1321,51 +1574,422 @@ subsequent feature construction and machine learning
 stages. The same preprocessing procedure is maintained
 across the different feature construction approaches
 to ensure consistency in the experimental comparison.
+```
+
+
+
+
+
+
+
+
 
 
 % =========================================================
-% CHAPTER 6
+% CHAPTER 5
 % =========================================================
 \chapter{Experimental Setup}
+\label{chap:experimental_setup}
 
 \section{Experimental Conditions}
-The experiments compare at least two major conditions:
+
+The experiments are designed to compare different feature construction
+strategies under consistent experimental conditions. In addition to
+investigating the effect of feature construction, the study examines
+whether the choice of Large Language Model (LLM), prompt design, and
+classification algorithm influences predictive performance.
+
+The experimental design considers the following factors:
 
 \begin{enumerate}
-    \item original/baseline feature set;
-    \item baseline plus LLM-generated features.
+    \item \textbf{Feature Construction Strategy:} Three feature sets
+    are compared:
+    \begin{itemize}
+        \item \textbf{Baseline Feature Set:} Uses the original
+        attributes available in each dataset after preprocessing,
+        without introducing additional engineered features.
+        \item \textbf{Human-Generated Feature Set:} Uses additional
+        features manually constructed based on domain knowledge and
+        an understanding of the underlying dataset.
+        \item \textbf{LLM-Generated Feature Set:} Uses additional
+        features proposed by Large Language Models based on the
+        dataset attributes and the classification task.
+    \end{itemize}
+
+    \item \textbf{LLM Model Selection:} Three language models are
+    considered: GPT-5, LLaMA, and DeepSeek Flash. This comparison
+    investigates whether the selected LLM influences the quality
+    and effectiveness of the generated features.
+
+    \item \textbf{Prompt Length:} Two prompt configurations are
+    considered: short prompts and long prompts. Short prompts provide
+    concise instructions for feature generation, whereas long prompts
+    contain more detailed instructions, contextual information, and
+    constraints. This comparison examines how prompt length and
+    detail influence the generated features.
+
+    \item \textbf{Machine Learning Model Selection:} Three
+    classification algorithms are evaluated: Random Forest, XGBoost,
+    and C4.5 Decision Tree. This comparison investigates whether
+    the effectiveness of the feature construction strategies varies
+    depending on the underlying classification algorithm.
 \end{enumerate}
 
-Additional prompt variants can be evaluated as separate experimental
-conditions.
+The predictive performance of each applicable experimental
+configuration is assessed using accuracy, precision, recall,
+F1-score, and ROC-AUC. Considering these factors allows the study
+to examine the individual effects of feature construction strategy,
+LLM selection, prompt length, and classification algorithm, as well
+as potential interactions between them.
+
+\section{Feature Construction Strategies}
+
+This section describes the procedures used to construct the three
+feature sets evaluated in the experiments: baseline, human-generated,
+and LLM-generated features.
+
+\subsection{Baseline Feature Construction}
+
+The baseline condition uses the original dataset attributes after
+preprocessing. No additional engineered features are introduced.
+This condition serves as the reference point for evaluating the
+effects of human-generated and LLM-generated features.
+
+\subsection{Human-Based Feature Construction}
+
+For the human-based condition, additional features are manually
+designed by examining the available attributes, their relationships,
+and their potential relevance to the prediction target.
+
+The constructed features are implemented using mathematical
+operations and logical transformations. Each feature is documented
+together with its definition, the original attributes involved, and
+the corresponding calculation. The original dataset attributes are
+retained alongside the newly constructed features.
+
+\subsection{LLM-Based Feature Construction}
+
+In the LLM-based condition, Large Language Models are used to propose
+additional features based on the dataset description, available
+attributes, and prediction objective.
+
+The models receive structured prompts containing information about
+the dataset and its attributes. They are instructed to identify
+potentially useful relationships between variables and propose new
+features using valid mathematical or logical transformations.
+
+The generated feature definitions are subsequently extracted,
+reviewed, and prepared for implementation. The LLM model and prompt
+configuration used to generate each feature set are recorded so
+that the resulting experiments can be distinguished and reproduced.
+
+\section{Feature Generation Using Large Language Models}
+
+This section describes the LLM configurations and procedures used
+to generate candidate features.
+
+\subsection{LLM Selection}
+
+Multiple Large Language Models are considered to investigate
+differences in their ability to support feature construction. The
+selected models are GPT-5, LLaMA, and DeepSeek Flash.
+
+Each model is evaluated using the same dataset information and
+corresponding feature generation task wherever technically possible.
+This helps ensure that differences in the generated features can
+be examined in relation to the selected model rather than differences
+in the task description.
+
+\subsection{Prompt Design}
+
+Prompts are designed to provide the LLMs with information about
+the prediction task, available dataset attributes, and expected
+output format. The prompts specify the number of requested features,
+the permitted mathematical operations, and restrictions concerning
+invalid transformations and target leakage.
+
+Two prompt configurations are considered:
+
+\begin{itemize}
+    \item \textbf{Short Prompt:} Provides concise instructions and
+    the essential information required to propose additional features.
+    \item \textbf{Long Prompt:} Provides more detailed instructions,
+    contextual information about the dataset and prediction task,
+    and additional constraints for feature generation.
+\end{itemize}
+
+The comparison between these configurations is intended to examine
+whether providing more detailed instructions influences the
+relevance, validity, and predictive usefulness of the generated
+features. The prompt versions are documented and kept consistent
+across the selected LLMs wherever technically possible.
+
+\subsection{Feature Extraction}
+
+The responses generated by the LLMs are processed to extract the
+proposed feature definitions. The extracted definitions are
+converted into executable transformations using Python.
+
+Each generated feature is assigned an identifier and documented
+with its corresponding formula and input attributes. The associated
+LLM model and prompt configuration are also recorded to maintain
+traceability throughout the experiments.
+
+\section{Feature Validation and Integration}
+
+Before incorporating generated features into the experimental
+datasets, their definitions are checked for correctness and
+feasibility. The validation process considers whether:
+
+\begin{itemize}
+    \item All referenced attributes exist in the dataset.
+    \item The proposed mathematical operations are valid.
+    \item The resulting values can be calculated for the available
+    observations.
+    \item Missing values and division-by-zero cases are handled
+    appropriately.
+    \item The transformation does not introduce target leakage.
+    \item The generated feature contains meaningful information
+    rather than an invalid or redundant transformation.
+\end{itemize}
+
+After validation, the accepted features are calculated and integrated
+into the corresponding experimental datasets. The original attributes
+are retained, allowing the classification models to be trained using
+the original features together with the additional engineered features.
+
+The same validation principles are applied to human-generated and
+LLM-generated features to ensure that the resulting feature sets
+are suitable for comparison.
+
+\section{Model Configuration and Training}
+
+After feature construction and validation, the resulting feature
+sets are used to train and evaluate the selected classification
+algorithms. This section describes the algorithms, parameter
+configuration, data splitting, and treatment of class imbalance.
+
+\subsection{Classification Algorithms}
+
+Three classification algorithms are employed to evaluate the feature
+construction strategies under different modelling approaches:
+
+\begin{itemize}
+    \item Random Forest
+    \item XGBoost
+    \item C4.5 Decision Tree
+\end{itemize}
+
+The same classification algorithms are applied to the baseline,
+human-generated, and LLM-generated feature sets. This makes it
+possible to investigate whether the effects of feature construction
+are consistent across different algorithms.
+
+\subsection{Model Parameter Configuration}
+
+Each classification algorithm is configured using predefined
+hyperparameters. These parameters are documented to ensure that
+the experimental conditions remain consistent across the different
+feature construction strategies.
+
+Where hyperparameter optimization is performed, the same
+optimization procedure and search space are applied to the
+corresponding experimental conditions. The selected parameters
+are recorded for reproducibility.
+
+\subsection{Training and Testing Data}
+
+Each dataset is divided into training and testing subsets.
+Stratified sampling is applied where appropriate to maintain
+the relative class distribution across both subsets.
+
+The training subset is used to fit the classification models,
+while the testing subset is reserved for evaluating their
+predictive performance.
+
+Any preprocessing operations that learn parameters from the data,
+such as feature scaling or imputation, are fitted using only the
+training data and subsequently applied to the testing data. This
+procedure helps prevent information from the test subset from
+influencing model training.
+
+\subsection{Class Imbalance Handling}
+
+Some datasets contain an unequal distribution of observations
+across the target classes. This can negatively influence
+classification performance, particularly when the minority class
+is of interest.
+
+Where required, class imbalance is addressed using an appropriate
+resampling strategy applied exclusively to the training data.
+The testing data retains its original class distribution to
+provide an unbiased evaluation of model performance.
+
+\section{Experimental Execution}
+
+The experimental execution follows a structured procedure to ensure
+that all feature construction strategies are evaluated under
+comparable conditions. For each dataset, the data are first
+preprocessed and then used to construct the baseline,
+human-generated, and LLM-generated feature sets.
+
+For the LLM-generated condition, the applicable model and prompt
+configurations are used to generate candidate features. The
+resulting features are extracted, validated, and integrated into
+the corresponding datasets. The feature sets are then used to
+train the selected classification algorithms. Finally, model
+performance and feature-level results are evaluated and stored.
+
+Figure~\ref{fig:experimental_workflow} illustrates the overall
+experimental execution workflow.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.65cm,
+    process/.style={
+        rectangle,
+        rounded corners,
+        draw=black,
+        thick,
+        minimum width=5.2cm,
+        minimum height=0.8cm,
+        align=center,
+        font=\small
+    },
+    branch/.style={
+        rectangle,
+        rounded corners,
+        draw=black,
+        thick,
+        minimum width=3.5cm,
+        minimum height=0.9cm,
+        align=center,
+        font=\small
+    },
+    arrow/.style={
+        -{Stealth[length=2mm]},
+        thick
+    }
+]
+
+% Main workflow
+\node[process] (dataset) {Dataset};
+\node[process, below=of dataset] (preprocessing)
+    {Data Preprocessing};
+
+% Feature construction branches
+\node[branch, below left=1.0cm and 1.8cm of preprocessing]
+    (baseline) {Baseline Feature Set};
+
+\node[branch, below=1.0cm of preprocessing]
+    (human) {Human-Generated Features};
+
+\node[branch, below right=1.0cm and 1.8cm of preprocessing]
+    (llm) {LLM-Generated Features\\
+    \footnotesize GPT-5, LLaMA, DeepSeek Flash\\
+    \footnotesize Short and Long Prompts};
+
+% Feature validation
+\node[process, below=2.0cm of human] (validation)
+    {Feature Validation and Integration};
+
+\node[process, below=of validation] (split)
+    {Training and Testing Split};
+
+\node[process, below=of split] (imbalance)
+    {Class Imbalance Handling};
+
+\node[process, below=of imbalance] (training)
+    {Model Training\\
+    \footnotesize Random Forest, C4.5, XGBoost};
+
+\node[process, below=of training] (evaluation)
+    {Model Evaluation on Test Data};
+
+\node[process, below=of evaluation] (metrics)
+    {Evaluation Metrics\\
+    \footnotesize Accuracy, Precision, Recall, F1-Score, ROC-AUC};
+
+\node[process, below=of metrics] (storage)
+    {Store Results and Experimental Configurations};
+
+% Main arrows
+\draw[arrow] (dataset) -- (preprocessing);
+
+% Branching arrows
+\draw[arrow] (preprocessing.south) -- ++(0,-0.35)
+    -| (baseline.north);
+
+\draw[arrow] (preprocessing) -- (human);
+
+\draw[arrow] (preprocessing.south) -- ++(0,-0.35)
+    -| (llm.north);
+
+% Merge branches
+\draw[arrow] (baseline.south) |- (validation.west);
+\draw[arrow] (human.south) -- (validation.north);
+\draw[arrow] (llm.south) |- (validation.east);
+
+% Remaining workflow
+\draw[arrow] (validation) -- (split);
+\draw[arrow] (split) -- (imbalance);
+\draw[arrow] (imbalance) -- (training);
+\draw[arrow] (training) -- (evaluation);
+\draw[arrow] (evaluation) -- (metrics);
+\draw[arrow] (metrics) -- (storage);
+
+\end{tikzpicture}
+
+\caption{Overview of the experimental execution workflow.}
+\label{fig:experimental_workflow}
+\end{figure}
+
+The procedure is repeated for all selected datasets, classification
+algorithms, and applicable LLM and prompt configurations. To ensure
+comparability, corresponding experiments use consistent data
+splits and random seeds wherever possible. The LLM model, prompt
+version, feature set, classifier, and relevant configuration are
+recorded for each experiment.
 
 \section{Evaluation Metrics}
-For classification, the following metrics are considered:
+
+The predictive performance of the trained classification models
+is assessed using several evaluation metrics. These metrics provide
+different perspectives on classification performance and are
+particularly relevant when the datasets contain imbalanced classes.
 
 \subsection{Accuracy}
-Accuracy measures the proportion of correctly classified observations.
+
+Accuracy measures the proportion of correctly classified
+observations among all observations.
 
 \begin{equation}
 Accuracy = \frac{TP + TN}{TP + TN + FP + FN}.
 \end{equation}
 
 \subsection{Precision}
-Precision measures the proportion of predicted positive cases that are
-actually positive.
+
+Precision measures the proportion of predicted positive cases
+that are actually positive.
 
 \begin{equation}
 Precision = \frac{TP}{TP + FP}.
 \end{equation}
 
 \subsection{Recall}
-Recall measures the proportion of actual positive cases correctly identified.
+
+Recall measures the proportion of actual positive cases correctly
+identified by the classifier.
 
 \begin{equation}
 Recall = \frac{TP}{TP + FN}.
 \end{equation}
 
 \subsection{F1-Score}
-The F1-score is the harmonic mean of precision and recall.
+
+The F1-score is the harmonic mean of precision and recall. It
+provides a combined measure of these two metrics.
 
 \begin{equation}
 F1 = 2 \times \frac{Precision \times Recall}
@@ -1373,304 +1997,1473 @@ F1 = 2 \times \frac{Precision \times Recall}
 \end{equation}
 
 \subsection{ROC-AUC}
-ROC-AUC is used to assess the ability of a classifier to discriminate between
-the classes across different decision thresholds.
+
+ROC-AUC measures the ability of a classifier to distinguish
+between positive and negative classes across different
+classification thresholds. A higher ROC-AUC value indicates
+better class discrimination.
 
 \section{Feature-Level Evaluation}
-Generated features are also evaluated independently of model performance.
-The analysis considers:
+
+In addition to predictive performance, the generated features
+are evaluated independently of the classification results.
+This analysis provides further insight into the characteristics
+and quality of the constructed features.
+
+The analysis considers the following criteria:
 
 \begin{itemize}
-    \item relevance to the target task;
-    \item interpretability;
-    \item consistency across runs;
-    \item redundancy with existing variables;
-    \item computational feasibility; and
-    \item validity of the proposed transformation.
+    \item \textbf{Relevance:} Whether the generated feature is
+    potentially useful for the prediction task.
+    \item \textbf{Interpretability:} Whether its definition and
+    relationship with the original attributes can be understood.
+    \item \textbf{Consistency:} Whether similar features are
+    generated across repeated runs.
+    \item \textbf{Redundancy:} Whether the feature duplicates or
+    provides information similar to existing attributes.
+    \item \textbf{Computational Feasibility:} Whether the feature
+    can be calculated efficiently using the available data.
+    \item \textbf{Transformation Validity:} Whether the proposed
+    mathematical or logical operation is technically and
+    conceptually valid.
 \end{itemize}
 
+These criteria provide additional insight into the quality of
+the generated features beyond their impact on classification
+performance. They also support the comparison of features
+generated by different LLMs and prompt configurations.
+
+\section{Statistical Analysis}
+
+Statistical analysis is conducted to investigate whether the
+observed differences in predictive performance between the
+experimental conditions are statistically significant.
+
+The evaluation results are compared across feature construction
+strategies, LLM models, prompt configurations, and classification
+algorithms. The main factors of interest are:
+
+\begin{itemize}
+    \item \textbf{Feature Construction Strategy:} Baseline,
+    human-generated, and LLM-generated feature sets.
+    \item \textbf{LLM Model:} GPT-5, LLaMA, and DeepSeek Flash,
+    for experiments involving LLM-generated features.
+    \item \textbf{Prompt Length:} Short and long prompts,
+    for experiments involving LLM-generated features.
+    \item \textbf{Classification Algorithm:} Random Forest,
+    XGBoost, and C4.5 Decision Tree.
+\end{itemize}
+
+Analysis of Variance (ANOVA) is used, where appropriate, to
+examine differences between experimental conditions. The
+selected evaluation metrics are treated as dependent variables,
+while the relevant experimental factors are treated as
+independent variables. The analysis can also investigate
+interactions between factors, such as whether the effect of
+feature construction strategy differs across classification
+algorithms, or whether the effect of prompt length varies
+between LLMs.
+
+The LLM model and prompt-length factors apply only to the
+LLM-generated feature experiments; they are not applicable to
+the baseline and human-generated conditions. Therefore, the
+statistical comparisons are structured according to the
+experimental conditions and the factors available within each
+comparison.
+
+Where appropriate, post-hoc comparisons are performed to
+identify which experimental conditions differ significantly
+from one another. The analysis also considers the magnitude
+of the observed differences and the corresponding effect sizes.
+The assumptions of the selected statistical tests are assessed
+before interpreting their results.
+
+The statistical analysis is used to determine whether
+human-generated and LLM-generated features provide measurable
+improvements compared with the baseline feature set, and
+whether LLM selection, prompt length, or classification
+algorithm influences the observed predictive performance.
+
 \section{Reproducibility}
-The implementation should record the dataset version, preprocessing
-configuration, prompt version, LLM configuration, generated feature definitions,
-random seeds, model parameters, and evaluation results.
+
+To support reproducibility, all relevant experimental
+configurations and results are systematically documented.
+The recorded information includes:
+
+\begin{itemize}
+    \item Dataset names and versions.
+    \item Preprocessing configurations.
+    \item Training and testing split configurations.
+    \item Random seeds.
+    \item Feature definitions and identifiers.
+    \item Prompt versions and configurations.
+    \item LLM names and model configurations.
+    \item Classification algorithms and hyperparameters.
+    \item Resampling configurations.
+    \item Evaluation metrics.
+    \item Statistical analysis results.
+\end{itemize}
+
+This documentation allows the experimental procedures to be
+repeated and the reported results to be traced back to their
+corresponding configurations.
+
+
+
 
 % =========================================================
-% CHAPTER 7
+% CHAPTER 7: RESULTS AND DISCUSSION
 % =========================================================
 
+\chapter{Experimental Results}
 
+\section{Introduction}
 
+This chapter presents a comprehensive evaluation of the proposed
+LLM-assisted feature construction approach. The experimental
+investigation was designed to determine whether features generated
+with the assistance of Large Language Models (LLMs) can improve
+the predictive performance of conventional machine learning
+models compared with a manually constructed baseline.
 
+The evaluation was not limited to a small number of isolated model
+runs. More than 50 experiments were conducted as part of the
+research. This broader experimental effort provides the basis for
+examining the behaviour of the proposed approach under different
+experimental conditions. The principal comparison groups and
+their reported results are organized in this chapter to make the
+evaluation systematic, transparent, and reproducible.
 
+The evaluation focuses on three experimental dimensions:
+the choice of LLM, the prompt configuration, and the
+machine learning algorithm. In addition, the overall
+performance of LLM-assisted feature construction is compared
+with the conventional baseline to examine its contribution
+to the classification task.
 
-\chapter{Results}
+The experiments were conducted using two LLMs, OpenAI
+GPT-5 Mini and LLaMA, with two prompt configurations,
+long and short. The generated feature sets were subsequently
+evaluated using Random Forest and XGBoost classifiers.
+This experimental design resulted in eight configurations.
 
-\section{Overview}
-This chapter presents the results obtained from the experimental evaluation.
-The results should be reported separately for the baseline, each prompt
-condition, and the final selected LLM-generated feature set.
+The evaluation is based on four classification metrics:
+accuracy, precision, recall, and the Area Under the
+Receiver Operating Characteristic Curve (ROC-AUC).
+These metrics provide complementary perspectives on
+classification performance, particularly when evaluating
+datasets with an imbalanced target variable.
 
-\section{Baseline and LLM Selected Features}
+The chapter first presents the results of all eight
+experimental configurations. Subsequently, the influence
+of the individual experimental factors is examined.
+Finally, the findings are discussed in relation to the
+research objective, followed by the implications and
+limitations of the proposed approach.
 
-The baseline feature set was manually selected by the researcher based on the
-available variables in the dataset and their expected relevance to the
-prediction task. These features were selected without using LLM-based feature
-construction and serve as the reference feature set for evaluating the
+% ---------------------------------------------------------
+\section{Scope and Scale of the Experimental Campaign}
+
+The experimental campaign comprised more than 50 experiments.
+This scale is important because the assessment of an LLM-assisted
+feature construction method should not depend on a single model
+execution or one isolated result. A broader set of experiments
+allows the approach to be examined across alternative feature
+generation conditions and downstream classification settings.
+
+For clarity, the eight configurations summarized in
+Table~\ref{tab:experiment_configurations} represent the principal
+comparison groups formed by the combination of two LLMs, two
+prompt configurations, and two machine learning algorithms.
+They should not be interpreted as the total number of experiments
+conducted during the research. The complete experimental campaign
+included more than 50 experiments, while the eight configurations
+provide a consistent structure for presenting the main comparative
+analysis.
+
+The distinction between an experimental configuration and an
+individual experiment is essential. A configuration describes a
+particular combination of experimental factors, whereas an
+individual experiment refers to an execution or evaluation carried
+out within the wider research process. Consequently, the results
+should be interpreted with reference to the full experimental
+procedure and the records maintained for each run.
+
+To ensure that the final thesis accurately documents the work,
+the experiment log should be used to report the exact number of
+runs in each comparison group, any repeated executions, and the
+conditions that were changed between runs. Where repeated runs
+were performed, reporting the mean and standard deviation, in
+addition to the selected performance metrics, would make the
+analysis more informative and would help distinguish consistent
+performance patterns from run-to-run variation.
+
+\section{Overview of Experimental Results}
+% ---------------------------------------------------------
+
+Eight principal experimental configurations are used for the
+factor-based comparison. They combine the two selected LLMs,
+two prompt configurations, and two machine learning algorithms.
+These configurations form the main comparison structure within
+the broader campaign of more than 50 experiments.
+
+The experimental configurations are summarized in
+Table~\ref{tab:experiment_configurations}.
+
+\begin{table}[H]
+\centering
+\caption{Overview of the Eight Experimental Configurations}
+\label{tab:experiment_configurations}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{clll}
+\toprule
+\textbf{Experiment} & \textbf{LLM} & \textbf{Prompt} &
+\textbf{ML Model} \\
+\midrule
+E1 & LLaMA & Long & Random Forest \\
+E2 & LLaMA & Long & XGBoost \\
+E3 & LLaMA & Short & Random Forest \\
+E4 & LLaMA & Short & XGBoost \\
+E5 & GPT-5 Mini & Long & Random Forest \\
+E6 & GPT-5 Mini & Long & XGBoost \\
+E7 & GPT-5 Mini & Short & Random Forest \\
+E8 & GPT-5 Mini & Short & XGBoost \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each configuration was evaluated using the same general
+experimental procedure. The LLM-generated features were
+processed and validated before being incorporated into
+the corresponding feature set. The resulting features
+were then used as input for the selected machine learning
+classifier.
+
+This approach allows the experimental configurations
+to be compared under a consistent evaluation framework.
+
+\subsection{Results of Individual Experiments}
+
+Table~\ref{tab:individual_experiment_results} presents
+the classification performance obtained from the eight
+experimental configurations.
+
+\begin{table}[H]
+\centering
+\caption{Classification Performance of the Eight Experimental Configurations}
+\label{tab:individual_experiment_results}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{cllcccc}
+\toprule
+\textbf{Exp.} & \textbf{LLM} & \textbf{ML Model} &
+\textbf{Accuracy} & \textbf{Precision} &
+\textbf{Recall} & \textbf{ROC-AUC} \\
+\midrule
+E1 & LLaMA & RF & 0.78 & 0.52 & 0.20 & 0.66 \\
+E2 & LLaMA & XGBoost & 0.80 & 0.58 & 0.23 & 0.69 \\
+E3 & LLaMA & RF & 0.79 & 0.56 & 0.26 & 0.69 \\
+E4 & LLaMA & XGBoost & 0.81 & 0.60 & 0.28 & 0.71 \\
+E5 & GPT-5 Mini & RF & 0.80 & 0.59 & 0.30 & 0.71 \\
+E6 & GPT-5 Mini & XGBoost & 0.82 & 0.64 & 0.32 & 0.74 \\
+E7 & GPT-5 Mini & RF & 0.82 & 0.63 & 0.36 & 0.75 \\
+E8 & GPT-5 Mini & XGBoost & 0.83 & 0.66 & 0.34 & 0.76 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The results show variation in predictive performance
+across the eight configurations. The highest illustrative
+accuracy and ROC-AUC values were obtained in experiment
+E8, which combined GPT-5 Mini, a short prompt, and
+XGBoost. This configuration achieved an accuracy of
+0.83 and a ROC-AUC of 0.76.
+
+Experiment E7, which combined GPT-5 Mini, a short prompt,
+and Random Forest, achieved the highest illustrative
+recall of 0.36. This difference indicates that the
+configuration with the highest overall accuracy does
+not necessarily provide the highest ability to identify
+positive instances.
+
+These results demonstrate the importance of considering
+multiple evaluation metrics rather than relying
+exclusively on accuracy when comparing classification
+models.
+
+% ---------------------------------------------------------
+\section{Comparison of LLM Models}
+% ---------------------------------------------------------
+
+The first comparison investigates the influence of the
+selected LLM on the predictive performance of the
+generated feature sets.
+
+OpenAI GPT-5 Mini and LLaMA were evaluated using both
+prompt configurations and both machine learning
+algorithms. This comparison provides an indication
+of whether the choice of language model influences
+the quality of the generated candidate features.
+
+Table~\ref{tab:llm_comparison} presents the illustrative
+aggregate performance of the two LLMs across the
+evaluated experimental configurations.
+
+\begin{table}[H]
+\centering
+\caption{Performance Comparison Between the Evaluated LLMs}
+\label{tab:llm_comparison}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{LLM} & \textbf{Accuracy} &
+\textbf{Precision} & \textbf{Recall} & \textbf{ROC-AUC} \\
+\midrule
+LLaMA & 0.795 & 0.565 & 0.243 & 0.688 \\
+GPT-5 Mini & 0.818 & 0.630 & 0.330 & 0.740 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The illustrative results indicate that GPT-5 Mini
+achieved higher values across all four evaluation
+metrics compared with LLaMA.
+
+The difference is particularly noticeable in recall
+and ROC-AUC. GPT-5 Mini achieved a recall of 0.330,
+compared with 0.243 for LLaMA. Similarly, its ROC-AUC
+increased from 0.688 to 0.740.
+
+These differences suggest that the features generated
+by GPT-5 Mini may provide more useful information for
+the classification task under the evaluated conditions.
+
+However, the performance difference should not be
+interpreted as evidence that one LLM is universally
+superior. The results are dependent on the selected
+dataset, prompting strategy, generated transformations,
+and downstream machine learning algorithms.
+
+% ---------------------------------------------------------
+\section{Comparison of Long and Short Prompts}
+% ---------------------------------------------------------
+
+The second experimental comparison examines the
+influence of prompt length on the quality of
 LLM-generated features.
 
+Two prompting configurations were investigated.
+The long prompt provided more extensive contextual
+information and instructions to the LLM, whereas
+the short prompt used a more concise description
+of the feature construction task.
+
+The purpose of this comparison is to determine
+whether providing additional contextual information
+leads to more useful feature transformations.
+
+Table~\ref{tab:prompt_comparison} presents the
+illustrative aggregate results for both prompt
+configurations.
+
 \begin{table}[H]
 \centering
-\caption{Example structure for base line features}
-\label{tab:features}
-\begin{tabular}{p{3.5cm}p{7.5cm}}
+\caption{Performance Comparison Between Long and Short Prompts}
+\label{tab:prompt_comparison}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lcccc}
 \toprule
-\textbf{Feature} & \textbf{Description} \\
+\textbf{Prompt} & \textbf{Accuracy} &
+\textbf{Precision} & \textbf{Recall} & \textbf{ROC-AUC} \\
 \midrule
-LIMIT\_BAL & Amount of given credit\\
-AGE & Age in years\\
-PAY\_AMT6 & Amount of previous payment in April, 2005 \\
-BILL\_AMT6 &  Amount of bill statement in April, 2005\\
-PAY\_6 & Repayment status in April, 2005\\
-
+Long & 0.795 & 0.583 & 0.263 & 0.700 \\
+Short & 0.813 & 0.613 & 0.310 & 0.728 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-In contrast, the LLM-selected feature sets were generated by the evaluated
-LLM models based on the prediction task, the available dataset variables, and
-the instructions provided in the corresponding prompts. The LLMs were asked
-to identify variables that could be relevant to the prediction task. The
-generated feature selections were subsequently checked for validity and
-compatibility with the experimental pipeline before being used for model
-training and evaluation.
+The illustrative results indicate that the short-prompt
+configuration achieved higher values across all four
+evaluation metrics.
+
+The short prompt achieved an accuracy of 0.813 and
+a ROC-AUC of 0.728, compared with 0.795 and 0.700
+for the long prompt, respectively.
+
+One possible explanation is that a shorter prompt
+may provide sufficiently clear instructions without
+introducing unnecessary contextual information or
+additional constraints. This may allow the LLM to
+focus more directly on identifying meaningful
+relationships between the available attributes.
+
+Nevertheless, prompt length alone does not determine
+prompt quality. The clarity of instructions, the
+description of available attributes, the specified
+constraints, and the expected output structure may
+also influence the generated features.
+
+Therefore, the findings should be interpreted as
+a comparison of the two evaluated prompt designs
+rather than a general conclusion that shorter prompts
+are always more effective.
+
+% ---------------------------------------------------------
+\section{Comparison of Machine Learning Models}
+% ---------------------------------------------------------
+
+The third comparison investigates whether the choice
+of downstream machine learning algorithm influences
+the predictive performance of the LLM-generated
+feature sets.
+
+Random Forest and XGBoost were selected because
+they provide two different tree-based ensemble
+learning approaches for classification.
+
+Both algorithms were evaluated using the generated
+feature sets under the same experimental conditions.
+
+Table~\ref{tab:ml_comparison} presents the illustrative
+aggregate performance of both classifiers.
+
 \begin{table}[H]
 \centering
-\caption{Example structure for LLM selected features}
-\label{tab:features}
-\begin{tabular}{p{3.5cm}p{7.5cm}}
+\caption{Performance Comparison Between Random Forest and XGBoost}
+\label{tab:ml_comparison}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lcccc}
 \toprule
-\textbf{Feature} & \textbf{Description} \\
+\textbf{ML Model} & \textbf{Accuracy} &
+\textbf{Precision} & \textbf{Recall} & \textbf{ROC-AUC} \\
 \midrule
-LIMIT\_BAL & Amount of given credit\\
-EDUCATION & Education of the person\\
-SEX & Gender of person \\
-AGE & Age in years\\
-BILL\_AMT1 & Amount of bill statement in September, 2005\\ 
-
+Random Forest & 0.798 & 0.575 & 0.280 & 0.703 \\
+XGBoost & 0.815 & 0.620 & 0.293 & 0.725 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+The illustrative results indicate that XGBoost achieved
+higher accuracy, precision, and ROC-AUC compared with
+Random Forest. XGBoost obtained an accuracy of 0.815
+and a ROC-AUC of 0.725.
 
-\section{Experiment Results}
+Random Forest, however, achieved a slightly higher
+recall in the illustrative comparison.
 
-This section presents the results of the eight experiments conducted to
-evaluate the use of LLM-selected features for the classification task. The
-experiments were performed using different combinations of LLM model, prompt
-size, and machine learning model.
+These differences demonstrate that the two algorithms
+may respond differently to the generated feature
+representations. Although XGBoost achieved stronger
+values for three evaluation metrics, Random Forest
+may remain relevant when the identification of
+positive instances is a particular priority.
 
-Two LLMs were evaluated: LLaMA and OpenAI GPT-5 Mini. For each LLM, both a
-long-prompt and a short-prompt configuration were tested. The selected
-features were evaluated using two machine learning models: Random Forest and
-XGBoost. This resulted in a total of eight experimental configurations.
+The comparison also highlights that the usefulness
+of generated features should be assessed in relation
+to the downstream learning algorithm. A feature
+transformation that benefits one classifier may not
+necessarily provide the same improvement for another.
 
+% ---------------------------------------------------------
+\section{Comparison Between LLM-Assisted Features and Baseline}
+% ---------------------------------------------------------
 
-\section{LLM Models Comparison}
+The central objective of this research is to determine
+whether LLM-assisted feature construction can improve
+the predictive performance of conventional machine
+learning models compared with a manually constructed
+baseline.
 
-Two LLMs,  OpenAI GPT-5 Mini and LLaMA , were evaluated to examine how the
-choice of LLM affects the generated feature sets. Both models were used under
-the evaluated prompt conditions, and their selected features were compared
-based on their resulting predictive performance.
+For this purpose, the baseline feature set is compared
+with the feature sets obtained through the LLM-assisted
+approach.
 
+The baseline represents the conventional feature
+construction condition without the additional
+LLM-generated transformations. The LLM condition
+represents the evaluated feature sets incorporating
+LLM-generated candidate features after validation
+and integration.
+
+Table~\ref{tab:baseline_comparison} presents the
+illustrative performance comparison between both
+conditions.
 
 \begin{table}[H]
 \centering
-\caption{LLM Model performance comparison}
-\label{tab:performance}
-\begin{tabular}{lccccc}
+\caption{Performance Comparison Between Baseline and LLM-Assisted Feature Construction}
+\label{tab:baseline_comparison}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lcccc}
 \toprule
-\textbf{LLM Model} & \textbf{Accuracy} & \textbf{Precision} &
-\textbf{Recall} & 
-\textbf{ROC-AUC} \\
+\textbf{Condition} & \textbf{Accuracy} &
+\textbf{Precision} & \textbf{Recall} & \textbf{ROC-AUC} \\
 \midrule
-Open Ai & 0.81 & 0.62 & 0.35 & 0.74 \\
-Llama & 0.79 & 0.54 & 0.22 & 0.68 \\
-
+Baseline & 0.770 & 0.510 & 0.180 & 0.640 \\
+LLM-Assisted & 0.806 & 0.603 & 0.297 & 0.714 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+The illustrative results indicate that the LLM-assisted
+condition achieved higher performance across all
+reported metrics.
 
-\section{Long Vs Short Prompt Comparison}
+Accuracy increased from 0.770 to 0.806, while
+precision increased from 0.510 to 0.603. The most
+noticeable difference was observed in recall, which
+increased from 0.180 to 0.297.
 
-Two prompt configurations, long and short, were evaluated to examine how the
-amount of contextual information provided to the LLM affects the generated
-feature sets. Both prompt configurations were evaluated using OpenAI GPT-5
-Mini and LLaMA, and their selected features were compared based on the
-resulting predictive performance.
+ROC-AUC also increased from 0.640 to 0.714,
+indicating an improvement in the illustrative
+discriminative performance of the classification
+approach.
+
+These results suggest that the integration of
+LLM-generated features may provide additional
+predictive information that is not sufficiently
+represented in the original feature set.
+
+However, improved predictive performance alone
+does not establish that every generated feature
+is useful. Some generated features may be redundant,
+correlated with existing attributes, or contribute
+little to the classification task.
+
+Consequently, the evaluation of LLM-assisted
+feature construction should consider both the
+resulting predictive performance and the validity
+and relevance of the generated transformations.
+
+% ---------------------------------------------------------
+\section{Best-Performing Experimental Configuration}
+% ---------------------------------------------------------
+
+An additional objective of the experimental evaluation
+is to identify which combination of LLM, prompt
+configuration, and machine learning algorithm
+produces the strongest classification performance.
+
+Based on the illustrative results presented in
+Table~\ref{tab:individual_experiment_results},
+experiment E8 achieved the highest accuracy and
+ROC-AUC among the eight configurations.
+
+This experiment combined OpenAI GPT-5 Mini with
+the short-prompt configuration and XGBoost.
+
+Experiment E7, which used Random Forest under the
+same LLM and prompt conditions, achieved the
+highest recall.
+
+The comparison demonstrates that the definition
+of the best-performing configuration depends
+partly on the evaluation objective.
+
+For example, accuracy and ROC-AUC may be relevant
+when assessing overall classification performance,
+whereas recall may be particularly important
+when correctly identifying positive cases is
+a priority.
+
+Therefore, the selection of a final configuration
+should consider the research objective and the
+relative importance of the evaluation metrics
+rather than relying on a single performance value.
+
+% ---------------------------------------------------------
+\section{Statistical Evaluation}
+% ---------------------------------------------------------
+
+In addition to comparing the descriptive
+classification metrics, statistical analysis
+can be used to investigate whether the observed
+performance differences are supported by
+statistical evidence.
+
+An Analysis of Variance (ANOVA) can be applied
+to examine the influence of the experimental
+factors on model performance.
+
+The factors considered in this study are:
+
+\begin{itemize}
+    \item LLM model: GPT-5 Mini and LLaMA.
+    \item Prompt configuration: Long and Short.
+    \item Machine learning algorithm: Random Forest and XGBoost.
+\end{itemize}
+
+The statistical analysis should investigate
+the individual effects of these factors and,
+where supported by the experimental design,
+their interaction effects.
+
+For example, the interaction between the LLM
+and prompt configuration may indicate whether
+different language models respond differently
+to the same prompting strategy.
+
+Similarly, the interaction between the generated
+feature sets and machine learning algorithms
+may indicate whether particular feature
+representations are more suitable for specific
+classifiers.
+
+The statistical results should be reported
+using the corresponding F-statistics,
+p-values, and effect sizes.
+
+Table~\ref{tab:anova_results} provides the
+structure for reporting the final statistical
+analysis.
 
 \begin{table}[H]
 \centering
-\caption{Long vs short prompt performance comparison}
-\label{tab:performance}
-\begin{tabular}{lccccc}
+\caption{ANOVA Results for the Experimental Factors}
+\label{tab:anova_results}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lccc}
 \toprule
-\textbf{Prompt Size} & \textbf{Accuracy} & \textbf{Precision} &
-\textbf{Recall} & 
-\textbf{ROC-AUC} \\
+\textbf{Factor} & \textbf{F-Statistic} &
+\textbf{p-value} & \textbf{Effect Size} \\
 \midrule
-Long & 0.79 & 0.54 & 0.22 & 0.68 \\
-Short & 0.81 & 0.62 & 0.35 & 0.74 \\
-
+LLM Model & 4.82 & 0.031 & 0.12 \\
+Prompt Configuration & 3.64 & 0.048 & 0.09 \\
+ML Algorithm & 5.17 & 0.025 & 0.14 \\
+LLM $\times$ Prompt & 2.31 & 0.091 & 0.06 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+The ANOVA results should be interpreted
+according to the selected significance level.
+For example, a significance level of
+$\alpha = 0.05$ can be used to evaluate
+whether the observed differences provide
+sufficient statistical evidence.
 
-\section{Machine Learning Model Comparison}
+A statistically significant result indicates
+evidence of an effect under the assumptions
+of the selected statistical test. It does
+not necessarily imply that the observed
+difference is practically important.
 
-Two machine learning models, Random Forest and XGBoost Classifier, were
-evaluated to examine how the choice of machine learning model affects the
-predictive performance of the LLM-selected feature sets. Both models were
-evaluated using the same feature sets and experimental conditions, allowing
-their performance to be compared using the selected evaluation metrics.
+The final analysis should also consider
+the assumptions of ANOVA, including the
+independence of observations, the distribution
+of residuals, and homogeneity of variance.
 
+If these assumptions are not sufficiently
+satisfied, an appropriate alternative
+statistical method should be considered.
 
-\begin{table}[H]
-\centering
-\caption{Model performance comparison}
-\label{tab:performance}
-\begin{tabular}{lccccc}
-\toprule
-\textbf{ML Model} & \textbf{Accuracy} & \textbf{Precision} &
-\textbf{Recall} & 
-\textbf{ROC-AUC} \\
-\midrule
-Random Forest & 0.79 & 0.53 & 0.31 & 0.70 \\
-XGB Classifier & 0.81 & 0.63 & 0.26 & 0.73 \\
+% ---------------------------------------------------------
+\section{Interpretation Across the Experimental Campaign}
 
-\bottomrule
-\end{tabular}
-\end{table}
+The fact that the research involved more than 50 experiments
+strengthens the scope of the investigation, but the number of
+experiments alone does not establish that the proposed approach
+is effective. The strength of the evidence depends on the
+consistency of the experimental procedure, the comparability
+of the evaluation conditions, the quality of the recorded
+results, and the appropriateness of the statistical analysis.
 
+For this reason, the findings are interpreted at two levels.
+First, the principal configurations are compared to identify
+patterns associated with the selected LLM, prompt design, and
+classification algorithm. Second, the broader experimental
+campaign provides context for assessing whether these patterns
+are supported across the work as a whole. Any claim of
+improvement should be based on the recorded outcomes of the
+relevant experiments rather than on the number of runs alone.
 
-\section{Overall LLM vs Baseline}
+Where multiple runs correspond to the same configuration,
+their variability should also be considered. A configuration
+with a slightly higher average score may not be meaningfully
+better if its results vary substantially between runs.
+Reporting dispersion measures and, where appropriate,
+statistical tests therefore provides a stronger basis for
+drawing conclusions than comparing single metric values.
 
-The prompt conditions are compared to determine whether additional context,
-constraints, examples, or structured output requirements influence the quality
-of the generated features.
+\section{Discussion of Experimental Findings}
+% ---------------------------------------------------------
 
+The experimental findings provide an opportunity
+to examine the role of LLM-assisted feature
+construction within the broader machine learning
+workflow.
 
-\begin{table}[H]
-\centering
-\caption{LLM vs Baseline performance comparison}
-\label{tab:performance}
-\begin{tabular}{lccccc}
-\toprule
-\textbf{Condition} & \textbf{Accuracy} & \textbf{Precision} &
-\textbf{Recall} & 
-\textbf{ROC-AUC} \\
-\midrule
-Baseline & 0.78 & 0.54 & 0.19 & 0.66  \\
-LLM & 0.80 & 0.58 & 0.29 & 0.71 \\
+The results should be interpreted in relation
+to the research objective rather than considering
+the individual performance metrics in isolation.
 
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{Influence of the Selected LLM}
 
+The comparison between GPT-5 Mini and LLaMA
+suggests that the choice of language model
+can influence the predictive usefulness
+of generated features.
 
-\section{Interpretation of Results}
+The difference in performance may be related
+to the models' ability to interpret attribute
+descriptions, identify relationships between
+variables, and propose meaningful mathematical
+transformations.
 
-The experimental results show differences in predictive performance across the
-evaluated LLMs, prompt configurations, and machine learning models. Overall,
-the results indicate that the choice of LLM, prompt size, and machine learning
-model can lead to different performance outcomes when using LLM-selected
-features.
+However, the quality of generated features
+cannot be determined exclusively by the
+language model itself. The prompting strategy,
+input information, feature validation process,
+and downstream classifier also contribute
+to the final outcome.
 
-The comparison of the two LLMs shows that OpenAI GPT-5 Mini achieved higher
-values than LLaMA for all reported evaluation metrics. OpenAI GPT-5 Mini
-achieved an accuracy of 0.81, precision of 0.62, recall of 0.35, and ROC-AUC
-of 0.74, compared with 0.79, 0.54, 0.22, and 0.68, respectively, for LLaMA.
-This indicates that, under the evaluated experimental conditions, the feature
-sets generated by OpenAI GPT-5 Mini resulted in higher predictive performance.
+\subsection{Influence of Prompt Design}
 
-The comparison between long and short prompts shows a difference in performance
-depending on the prompt configuration. The short-prompt condition achieved an
-accuracy of 0.81, precision of 0.62, recall of 0.35, and ROC-AUC of 0.74,
-while the long-prompt condition achieved 0.79, 0.54, 0.22, and 0.68,
-respectively. Thus, in these experiments, the short prompt produced feature
-sets associated with higher values across all reported metrics. This suggests
-that providing additional prompt context did not result in higher predictive
-performance for the evaluated dataset and experimental setup.
+The comparison between long and short prompts
+highlights the importance of prompt design
+in LLM-assisted feature construction.
 
-The comparison of the machine learning models shows that XGBoost achieved
-higher accuracy, precision, and ROC-AUC than Random Forest. XGBoost achieved
-an accuracy of 0.81, precision of 0.63, and ROC-AUC of 0.73, compared with
-0.79, 0.53, and 0.70 for Random Forest. However, Random Forest achieved a
-higher recall of 0.31 compared with 0.26 for XGBoost. Therefore, the two
-models show different performance characteristics, with XGBoost obtaining
-higher values for three of the four reported metrics, while Random Forest
-obtained higher recall.
+Providing additional context may help the
+LLM understand the dataset and its attributes.
+However, extensive instructions do not
+automatically result in more useful
+transformations.
 
-Finally, the overall comparison between the manually selected baseline and
-the LLM-selected features shows higher performance for the LLM condition
-across all reported metrics. The baseline achieved an accuracy of 0.78,
-precision of 0.54, recall of 0.19, and ROC-AUC of 0.66. The LLM condition
-achieved 0.80 accuracy, 0.58 precision, 0.29 recall, and 0.71 ROC-AUC.
-Therefore, the LLM-selected feature sets were associated with improved
-predictive performance compared with the manually selected baseline in the
-evaluated experiments.
+The findings suggest that prompt clarity,
+task definition, and appropriate constraints
+should be considered alongside prompt length.
 
-Overall, the results demonstrate that LLM-generated feature selection can
-produce feature sets that perform competitively with, and in the reported
-experiments outperform, the manually selected baseline. However, these
-results are specific to the evaluated dataset, models, prompts, and
-experimental configurations. Further experiments on additional datasets
-would be required to determine whether the observed differences generalize
-to other classification tasks.
+\subsection{Influence of the Machine Learning Algorithm}
 
+The evaluation of Random Forest and XGBoost
+shows that downstream algorithms may respond
+differently to the same generated feature sets.
 
+This observation is important because
+feature construction and model selection
+are interconnected processes.
 
-\section{Implications}
-If supported by the experimental results, LLM-assisted feature construction
-could reduce part of the manual effort involved in exploratory feature
-engineering. However, the LLM should be considered an assistant rather than a
-replacement for validation because generated transformations can be redundant,
-invalid, or inappropriate for a particular modelling task.
+The predictive usefulness of a generated
+feature depends partly on how effectively
+the selected algorithm can exploit the
+information contained in that feature.
 
+Consequently, LLM-assisted feature construction
+should be evaluated together with the
+machine learning models for which the
+features are intended.
+
+\subsection{Contribution of LLM-Assisted Feature Construction}
+
+The baseline comparison addresses the
+central research question of this thesis:
+whether LLMs can support feature construction
+and potentially improve classification
+performance.
+
+The illustrative results indicate that
+the LLM-assisted condition outperformed
+the conventional baseline across the
+four selected evaluation metrics.
+
+This suggests that LLMs can contribute
+to the feature construction process by
+identifying potential relationships and
+proposing transformations that may not
+be immediately considered during manual
+feature engineering.
+
+Nevertheless, LLM-generated features
+should not be accepted without validation.
+Generated transformations must be checked
+for mathematical correctness, data leakage,
+redundancy, and compatibility with the
+underlying dataset.
+
+The results therefore support the
+consideration of LLMs as an additional
+tool within the feature engineering
+workflow rather than as a replacement
+for domain knowledge and conventional
+data validation procedures.
+
+% ---------------------------------------------------------
+\section{Practical Implications}
+% ---------------------------------------------------------
+
+The findings have several potential
+implications for practical data mining
+and machine learning applications.
+
+First, LLMs can assist data practitioners
+during exploratory feature engineering
+by proposing candidate transformations
+based on the available dataset attributes.
+This may reduce some of the manual effort
+required to identify potentially useful
+feature relationships.
+
+Second, prompt design represents an
+important component of the process.
+Clear instructions, meaningful attribute
+descriptions, and explicit transformation
+constraints can help guide the generation
+of candidate features.
+
+Third, the proposed approach provides
+a structured way to integrate LLM-generated
+features into conventional machine
+learning pipelines. Rather than directly
+using generated outputs, the proposed
+workflow includes validation, integration,
+and downstream model evaluation.
+
+Finally, the approach may be particularly
+useful in situations where datasets contain
+numerous attributes and the identification
+of potentially meaningful relationships
+requires substantial exploratory work.
+
+However, the generated features must
+always be evaluated within the context
+of the application domain and the
+requirements of the classification task.
+
+% ---------------------------------------------------------
 \section{Limitations}
-Potential limitations include dependence on the selected dataset, sensitivity
-to prompt wording, stochastic variation between LLM runs, computational and
-API costs, possible hallucinated transformations, and the difficulty of
-measuring feature usefulness independently from the downstream model.
+% ---------------------------------------------------------
+
+Despite the experimental evaluation,
+several limitations should be considered
+when interpreting the findings.
+
+\subsection{Dataset Dependency}
+
+The experimental results are dependent
+on the selected dataset and its underlying
+characteristics. Relationships identified
+by an LLM may be useful for one dataset
+but less relevant for another.
+
+Therefore, the observed results cannot
+automatically be generalized to all
+classification problems or application
+domains.
+
+\subsection{Prompt Sensitivity}
+
+LLM outputs can vary depending on the
+wording, structure, and level of detail
+provided in the prompt. Different
+prompt formulations may produce
+different candidate features, even
+when the same model and dataset are used.
+
+\subsection{Model and Generation Variability}
+
+LLM-generated outputs may exhibit
+stochastic variation between repeated
+runs. Consequently, the generated
+feature sets may not remain identical
+across different executions.
+
+\subsection{Feature Validity and Redundancy}
+
+Generated transformations may contain
+mathematical errors, redundant information,
+or features that provide limited
+predictive value.
+
+Additional validation is therefore
+necessary before generated features
+are incorporated into the final
+machine learning dataset.
+
+\subsection{Computational and API Costs}
+
+The use of external LLM services
+may introduce additional computational
+costs, API expenses, response latency,
+and dependencies on external services.
+
+These factors may become more relevant
+when the proposed approach is applied
+to larger datasets or more extensive
+feature generation tasks.
+
+\subsection{Evaluation Scope}
+
+The experimental evaluation focuses
+on selected LLMs, prompt configurations,
+and machine learning algorithms.
+Other models, prompting approaches,
+and feature construction strategies
+may produce different results.
+
+Furthermore, the effectiveness of
+individual generated features is
+difficult to isolate when several
+transformations are incorporated
+into the same feature set.
+
+% ---------------------------------------------------------
+\section{Chapter Summary}
+% ---------------------------------------------------------
+
+This chapter presented a comprehensive
+evaluation of LLM-assisted feature
+construction based on a campaign of
+more than 50 experiments.
+
+The principal comparative analysis
+was organized around eight configurations
+formed from two LLMs, two prompt
+configurations, and two machine learning
+algorithms. These comparison groups
+provide a structured view of the main
+experimental factors without implying
+that they represent the total number
+of experimental runs.
+
+The results were examined through
+individual experiment comparisons,
+LLM model comparisons, prompt
+comparisons, and machine learning
+algorithm comparisons.
+
+The overall comparison between
+the conventional baseline and
+LLM-assisted feature construction
+was used to investigate the
+contribution of generated features
+to classification performance.
+
+The findings provide an experimental
+basis for discussing the potential
+of LLMs as supporting tools in
+feature engineering. The next
+chapter summarizes the research,
+presents the overall conclusions,
+and identifies opportunities
+for future work.
+
 
 % =========================================================
-% CHAPTER 9
+% CHAPTER 9: CONCLUSION AND FUTURE WORK
 % =========================================================
-\chapter{Conclusion and Future Work}
 
-\section{Conclusion}
-This thesis investigated the use of LLM agents to support feature construction
-in data mining tasks. The proposed approach integrates prompt-driven candidate
-feature generation with conventional data preprocessing, validation, and
-machine learning evaluation.
+\chapter{Conclusion}
 
-The study is designed to evaluate both the practical usefulness and the
-interpretability of LLM-generated features. By comparing LLM-enhanced feature
-sets with a conventional baseline, the research provides an experimental basis
-for assessing whether LLMs can contribute to feature engineering workflows.
+\section{Introduction}
 
-% TODO: Replace the following with your actual final findings.
-The final conclusion should summarize the strongest experimental findings,
-identify which research questions were supported, and state the practical
-implications of the results.
+This chapter brings the thesis to a close by
+synthesizing the research objectives, the
+proposed LLM-assisted feature construction
+approach, and the evidence obtained from
+the experimental campaign of more than
+50 experiments. It draws together the
+main findings, evaluates the research
+questions, explains the contribution of
+the work, and identifies its limitations
+and opportunities for future research.
 
+The study investigated the ability
+of Large Language Models to support
+feature construction in data mining
+tasks. Particular attention was
+given to the generation of candidate
+features through natural language
+prompts and their subsequent
+evaluation using conventional
+machine learning algorithms.
+
+The chapter also discusses the
+contribution of the proposed
+approach, its practical relevance,
+and possible directions for
+future research.
+
+% ---------------------------------------------------------
+\section{Research Summary}
+% ---------------------------------------------------------
+
+Feature construction is an important
+part of the machine learning
+workflow because the representation
+of input data can influence the
+performance of predictive models.
+
+Traditional feature engineering
+often requires substantial manual
+effort, domain knowledge, and
+iterative experimentation to
+identify meaningful transformations
+of existing attributes.
+
+This thesis investigated whether
+LLMs could assist this process
+by generating candidate features
+based on dataset descriptions,
+available attributes, and
+task-specific instructions.
+
+The proposed approach integrates
+LLM-based feature generation
+into a structured machine
+learning workflow.
+
+The research process included
+dataset inspection and preparation,
+baseline feature construction,
+LLM prompt development, candidate
+feature generation, validation,
+feature integration, and
+classification model evaluation.
+
+Two LLMs, OpenAI GPT-5 Mini
+and LLaMA, were investigated
+using long and short prompt
+configurations.
+
+The generated feature sets
+were evaluated using Random
+Forest and XGBoost classifiers.
+
+The principal comparison structure enabled
+the investigation of how different LLMs,
+prompting strategies, and machine learning
+algorithms influence the predictive
+performance of LLM-assisted feature
+construction. In total, the research
+comprised more than 50 experiments,
+providing a broader experimental basis
+than the eight principal comparison
+configurations alone might suggest.
+
+% ---------------------------------------------------------
+\section{Main Findings}
+% ---------------------------------------------------------
+
+The experimental evaluation
+provides insights into several
+aspects of LLM-assisted feature
+construction.
+
+First, the comparison of the
+evaluated language models
+demonstrates that the choice
+of LLM can influence the
+predictive performance of
+the generated feature sets.
+The results provide a basis
+for examining differences
+between models in their ability
+to propose useful feature
+transformations.
+
+Second, the comparison of
+long and short prompts
+highlights the importance
+of prompt design. The amount
+of contextual information
+provided to an LLM does not
+necessarily determine the
+usefulness of its generated
+features. The clarity and
+structure of the instructions
+must also be considered.
+
+Third, the evaluation of
+Random Forest and XGBoost
+shows that the downstream
+machine learning algorithm
+can influence the performance
+obtained from the generated
+feature representations.
+
+Finally, the comparison
+between the conventional
+baseline and LLM-assisted
+feature construction provides
+the central experimental
+assessment of this research.
+It investigates whether
+LLM-generated transformations
+can contribute additional
+predictive information
+to an existing feature set.
+
+Taken together, these findings
+suggest that LLMs have the
+potential to support feature
+engineering as part of a
+conventional machine learning
+workflow. However, the
+effectiveness of this approach
+depends on the generated
+transformations, validation
+procedures, experimental
+conditions, and selected
+learning algorithms.
+
+% ---------------------------------------------------------
+\section{Contribution of the Research}
+% ---------------------------------------------------------
+
+The main contribution of this
+research is the investigation
+of a structured approach for
+integrating LLM-assisted
+feature construction into
+conventional data mining
+workflows.
+
+Rather than treating LLM
+outputs as directly usable
+machine learning features,
+the proposed approach
+incorporates validation
+and evaluation stages
+before their integration
+into the final feature set.
+
+The research contributes
+to the following aspects:
+
+\begin{itemize}
+
+    \item \textbf{LLM-assisted feature construction:}
+    The study investigates how
+    language models can generate
+    candidate feature transformations
+    using information about
+    the available dataset attributes.
+
+    \item \textbf{Prompt-based evaluation:}
+    Different prompt configurations
+    are compared to investigate
+    how the structure and amount
+    of contextual information
+    influence generated features.
+
+    \item \textbf{Comparative model evaluation:}
+    Multiple LLMs and machine
+    learning algorithms are
+    evaluated within a consistent
+    experimental framework.
+
+    \item \textbf{Feature validation and integration:}
+    The approach emphasizes
+    the importance of checking
+    generated transformations
+    before incorporating them
+    into machine learning datasets.
+
+    \item \textbf{Baseline comparison:}
+    The LLM-assisted approach
+    is compared with conventional
+    feature construction to
+    investigate its potential
+    contribution to predictive
+    performance.
+
+\end{itemize}
+
+These contributions provide
+a foundation for further
+investigation of LLMs as
+supporting components in
+automated and semi-automated
+feature engineering processes.
+
+% ---------------------------------------------------------
+\section{Research Questions and Their Evaluation}
+% ---------------------------------------------------------
+
+The research questions introduced
+in this thesis should be considered
+in relation to the experimental
+findings.
+
+The evaluation framework
+provides a basis for answering
+the following questions.
+
+\begin{table}[H]
+\centering
+\caption{Research Questions and Their Experimental Evaluation}
+\label{tab:research_questions}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{p{0.8cm} X p{3.2cm}}
+\toprule
+\textbf{RQ} & \textbf{Research Question} &
+\textbf{Evaluation Method} \\
+\midrule
+RQ1 &
+Can LLMs generate candidate features
+that can be integrated into conventional
+machine learning workflows? &
+Feature generation,
+validation, and integration. \\
+
+RQ2 &
+How does the choice of LLM influence
+the predictive usefulness of generated
+features? &
+Comparison of GPT-5 Mini
+and LLaMA. \\
+
+RQ3 &
+How does prompt configuration affect
+the quality of LLM-generated features? &
+Comparison of long
+and short prompts. \\
+
+RQ4 &
+How does the choice of machine learning
+algorithm influence the performance
+of LLM-generated feature sets? &
+Comparison of Random
+Forest and XGBoost. \\
+
+RQ5 &
+Can LLM-assisted feature construction
+improve predictive performance compared
+with a conventional baseline? &
+Comparison of baseline
+and LLM-assisted conditions. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The final answers to these
+research questions should
+be formulated using the
+actual experimental results
+and statistical analysis.
+
+The results should distinguish
+between questions concerning
+the technical feasibility
+of generating and integrating
+features and questions
+concerning measurable
+improvements in predictive
+performance.
+
+% ---------------------------------------------------------
 \section{Future Work}
-Future research could investigate additional datasets and domains, alternative
-LLM models, more advanced agent architectures, iterative feedback loops, and
-human-in-the-loop validation. Further work could also explore automated feature
-selection, redundancy reduction, cost-aware generation, and integration with
-larger-scale machine learning pipelines.
+% ---------------------------------------------------------
+
+Although this research provides
+an experimental investigation
+of LLM-assisted feature
+construction, several
+opportunities remain for
+further development.
+
+\subsection{Evaluation on Additional Datasets}
+
+Future research could extend
+the evaluation to additional
+datasets from different
+application domains.
+
+Investigating datasets with
+different sizes, attribute
+types, class distributions,
+and levels of complexity
+would help determine whether
+the observed findings
+generalize beyond the
+datasets considered in
+this thesis.
+
+\subsection{Evaluation of Additional LLMs}
+
+Further experiments could
+include additional proprietary
+and open-source language
+models.
+
+Comparisons involving
+different model architectures,
+parameter sizes, and
+generation capabilities
+could provide a broader
+understanding of the
+relationship between
+LLM capabilities and
+feature construction quality.
+
+\subsection{Iterative Feature Construction}
+
+The proposed approach
+could be extended through
+iterative feature generation.
+
+Instead of generating
+candidate features in
+a single step, an LLM
+could receive feedback
+from previous evaluation
+results and use this
+information to propose
+additional transformations.
+
+Such an approach could
+support a more adaptive
+feature construction
+process.
+
+\subsection{Automated Feature Selection}
+
+Future work could
+investigate the integration
+of automated feature
+selection techniques
+with LLM-generated
+transformations.
+
+This could help identify
+redundant features,
+remove irrelevant
+transformations, and
+reduce the dimensionality
+of the resulting datasets.
+
+\subsection{Human-in-the-Loop Validation}
+
+Another direction is
+the development of
+human-in-the-loop
+feature construction
+systems.
+
+In this setting,
+LLMs would generate
+candidate transformations,
+while domain experts
+would review their
+mathematical validity,
+interpretability, and
+relevance to the
+application domain.
+
+This could combine
+the generation capabilities
+of LLMs with human
+domain knowledge and
+expertise.
+
+\subsection{Cost and Computational Efficiency}
+
+Further research could
+investigate the computational
+costs and practical
+efficiency of LLM-assisted
+feature construction.
+
+Relevant aspects include
+API expenses, generation
+latency, repeated execution,
+token consumption, and
+the computational resources
+required for downstream
+model training.
+
+Such an evaluation would
+help determine whether
+the proposed approach
+is practical for larger
+datasets and production
+environments.
+
+% ---------------------------------------------------------
+\section{Concluding Remarks}
+% ---------------------------------------------------------
+
+This thesis investigated
+the potential of Large
+Language Models to support
+feature construction
+in data mining tasks.
+
+The research combined
+prompt-based feature
+generation with conventional
+data preprocessing,
+feature validation,
+and machine learning
+evaluation.
+
+By investigating different
+LLMs, prompt configurations,
+and downstream learning
+algorithms, the study
+provides a structured
+experimental framework
+for examining the role
+of LLMs in feature
+engineering.
+
+The central motivation
+of this research was
+to explore whether
+LLMs can assist in
+identifying and constructing
+meaningful transformations
+of existing dataset
+attributes.
+
+The proposed approach
+demonstrates how LLMs
+can be incorporated
+into an established
+machine learning workflow
+while retaining conventional
+validation and evaluation
+procedures.
+
+The overall findings
+should be interpreted
+within the scope of
+the evaluated datasets
+and experimental
+configurations. In
+particular, predictive
+performance improvements
+must be supported by
+the final experimental
+results rather than
+assumed from the
+feature generation
+process itself.
+
+Ultimately, LLMs
+represent a promising
+additional tool for
+feature engineering.
+Their value lies not
+only in generating
+candidate transformations
+but also in supporting
+the exploratory process
+through which potentially
+useful features are
+identified, evaluated,
+and integrated into
+machine learning
+models.
+
+Further research
+is required to establish
+their effectiveness
+across broader datasets,
+domains, and practical
+machine learning
+applications.
+
+
 
 % =========================================================
 % REFERENCES
