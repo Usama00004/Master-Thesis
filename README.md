@@ -9,7 +9,7 @@ This repository contains the source code, documentation, and resources developed
 ## Features
 
 - Data preprocessing
-- Model implementation 
+- Model implementation   
 - Training and evaluation
 - Performance analysis
 - Result visualization
