@@ -10,7 +10,7 @@ This repository contains the source code, documentation, and resources developed
 
 - Data preprocessing
 - Model implementation   
-- Training and evaluation
+- Training and evaluation  
 - Performance analysis
 - Result visualization
 - LLM-based feature construction
